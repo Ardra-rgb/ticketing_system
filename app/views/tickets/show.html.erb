@@ -1,0 +1,17 @@
+<h1>Ticket Details</h1>
+
+<p><strong>Title:</strong> <%= @ticket.title %></p>
+
+<p><strong>Description:</strong> <%= @ticket.description %></p>
+
+<p><strong>Priority:</strong> <%= @ticket.priority %></p>
+
+<p><strong>Status:</strong> <%= @ticket.status %></p>
+
+<p><strong>Created by:</strong> <%= @ticket.user.name %></p>
+
+<p><strong>Assigned to:</strong>
+  <%= @ticket.assignee&.name || "Not assigned" %>
+</p>
+
+<%= link_to "Back to Tickets", tickets_path %>

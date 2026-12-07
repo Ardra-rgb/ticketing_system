@@ -1,13 +1,13 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  title: MyString
-  description: MyText
-  status: MyString
+  title: Alice ticket
+  description: Internet issue
+  status: Open
+  priority: High
   user: one
 
 two:
-  title: MyString
-  description: MyText
-  status: MyString
+  title: Anu ticket
+  description: Payment issue
+  status: Open
+  priority: Medium
   user: two
