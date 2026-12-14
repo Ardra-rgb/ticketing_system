@@ -9,6 +9,8 @@ class User < ApplicationRecord
 
   alias_attribute :email_address, :email
 
+  has_many :ticket_histories, dependent: :destroy
+
   def admin?
     role == "admin"
   end

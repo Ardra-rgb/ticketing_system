@@ -69,4 +69,54 @@
 
 <% end %>
 
+<hr>
+
+<h2>Ticket History</h2>
+
+<% if @ticket.ticket_histories.any? %>
+
+  <% @ticket.ticket_histories.order(created_at: :asc).each do |history| %>
+
+    <div class="history-entry">
+
+      <% if history.event_type == "status" %>
+
+        <p>
+          <strong>Status changed:</strong>
+          <%= history.old_value %> →
+          <%= history.new_value %>
+        </p>
+
+      <% elsif history.event_type == "assignment" %>
+
+        <p>
+          <strong>Assignment changed:</strong>
+          <%= history.old_value %> →
+          <%= history.new_value %>
+        </p>
+
+      <% end %>
+
+      <p>
+        <strong>Performed by:</strong>
+        <%= history.user.name %>
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        <%= history.created_at.strftime("%d %b %Y, %I:%M %p") %>
+      </p>
+
+    </div>
+
+    <hr>
+
+  <% end %>
+
+<% else %>
+
+  <p>No history available for this ticket.</p>
+
+<% end %>
+
 <%= link_to "Back to Tickets", tickets_path %>

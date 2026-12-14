@@ -45,25 +45,30 @@ end
     return
   end
 
-  if @ticket.update(assignee: assignee)
-    redirect_to ticket_path(@ticket), notice: "Ticket assigned successfully."
-  else
-    redirect_to ticket_path(@ticket), alert: "Assignment failed."
+  old_assignee = @ticket.assignee
+
+begin
+  ActiveRecord::Base.transaction do
+    @ticket.update!(assignee: assignee)
+
+    @ticket.ticket_histories.create!(
+      user: Current.user,
+      event_type: "assignment",
+      old_value: old_assignee&.name || "Not assigned",
+      new_value: assignee.name
+    )
   end
+
+  redirect_to ticket_path(@ticket), notice: "Ticket assigned successfully."
+
+rescue ActiveRecord::RecordInvalid => e
+  redirect_to ticket_path(@ticket),
+              alert: e.record.errors.full_messages.to_sentence
+end   
 end
 
-def status_change_authorized?(new_status)
-  case new_status
-  when "In Progress", "Resolved"
-    @ticket.assignee_id == Current.user.id
 
-  when "Closed"
-    @ticket.user_id == Current.user.id || Current.user.admin?
 
-  else
-    false
-  end
-end
 def update_status
   @ticket = visible_tickets.find(params[:id])
 
@@ -74,12 +79,26 @@ def update_status
     return
   end
 
-  if @ticket.update(status: new_status)
+  old_status = @ticket.status
+
+  begin
+    ActiveRecord::Base.transaction do
+      @ticket.update!(status: new_status)
+
+      @ticket.ticket_histories.create!(
+        user: Current.user,
+        event_type: "status",
+        old_value: old_status,
+        new_value: @ticket.status
+      )
+    end
+
     redirect_to ticket_path(@ticket),
                 notice: "Ticket status updated successfully."
-  else
+
+  rescue ActiveRecord::RecordInvalid => e
     redirect_to ticket_path(@ticket),
-                alert: @ticket.errors.full_messages.to_sentence
+                alert: e.record.errors.full_messages.to_sentence
   end
 end
 

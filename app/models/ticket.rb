@@ -3,6 +3,8 @@ class Ticket < ApplicationRecord
   belongs_to :user
   belongs_to :assignee, class_name: "User", optional: true
 
+  has_many :ticket_histories, dependent: :destroy
+
   validates :title, presence: true
   validates :description, presence: true
 
@@ -25,6 +27,8 @@ class Ticket < ApplicationRecord
 
   validate :status_transition_must_be_valid,
            if: -> { will_save_change_to_status? && !new_record? }
+
+
 
   private
 
