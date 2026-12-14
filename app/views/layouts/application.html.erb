@@ -23,7 +23,11 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
-  </body>
+ <body>
+  <% if authenticated? %>
+    <%= button_to "Logout", session_path, method: :delete %>
+  <% end %>
+
+  <%= yield %>
+</body>
 </html>

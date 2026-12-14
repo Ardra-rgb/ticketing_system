@@ -1,6 +1,77 @@
-<h1> All Tickets <h1>
-<% @tickets.each do |ticket|%>
-<p> <%= ticket.title %> </p>
-<p> <%= ticket.description %> </p>
-<p>Priority: <%= ticket.priority %></p>
-<%end%>
+
+<% if Current.user.admin? %>
+
+  <h1>All Tickets</h1>
+
+  <%= link_to "Create New Ticket", tickets_new_path %>
+
+  <div class="ticket-container">
+
+    <% @tickets.each do |ticket| %>
+
+      <div class="ticket-card">
+
+        <h2>
+          <%= link_to ticket.title, ticket_path(ticket) %>
+        </h2>
+
+        <p><strong>Ticket ID:</strong> #<%= ticket.id %></p>
+
+        <p>
+          <strong>Created by:</strong>
+          <%= ticket.user.name %>
+        </p>
+
+        <p>
+          <strong>Description:</strong>
+          <%= ticket.description %>
+        </p>
+
+        <p>
+          <strong>Priority:</strong>
+          <%= ticket.priority %>
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          <%= ticket.status %>
+        </p>
+
+        <p>
+          <strong>Assigned to:</strong>
+          <%= ticket.assignee&.name || "Not assigned" %>
+        </p>
+
+        <% if ticket.assignee.present? %>
+          <p><strong>Assignment:</strong> Assigned</p>
+        <% else %>
+          <p><strong>Assignment:</strong> Not assigned</p>
+        <% end %>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+<%else%>
+
+  <h1>My Tickets</h1>
+
+  <h2>Tickets Created by Me</h2>
+
+  <% @created_tickets.each do |ticket| %>
+    <p>
+      <%= link_to ticket.title, ticket_path(ticket) %>
+    </p>
+  <% end %>
+
+  <h2>Tickets Assigned to Me</h2>
+
+  <% @assigned_tickets.each do |ticket| %>
+    <p>
+      <%= link_to ticket.title, ticket_path(ticket) %>
+    </p>
+  <% end %>
+
+<% end %>

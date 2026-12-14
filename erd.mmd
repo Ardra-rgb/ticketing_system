@@ -1,0 +1,20 @@
+erDiagram
+	direction TB
+	Session {
+		string ip_address
+		string user_agent
+	}
+	Ticket {
+		text description
+		string priority
+		string status
+		string title
+	}
+	User {
+		string email
+		string name
+		string password_digest
+		string role
+	}
+	User ||--}o Session : ""
+	User ||--}o Ticket : ""

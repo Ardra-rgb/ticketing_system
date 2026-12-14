@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  get "registrations/new"
   resource :session
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -6,6 +7,14 @@ Rails.application.routes.draw do
       get "tickets/new", to: "tickets#new"
       post "tickets", to: "tickets#create"
       get "tickets/:id", to: "tickets#show", as: :ticket
+      patch "tickets/:id/assign",
+      to: "tickets#assign",
+      as: :assign_ticket
+      get "sign_up", to: "registrations#new"
+      post "sign_up", to: "registrations#create"
+      patch "tickets/:id/update_status",
+      to: "tickets#update_status",
+      as: :update_status_ticket
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check

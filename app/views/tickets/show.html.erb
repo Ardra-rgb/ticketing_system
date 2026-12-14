@@ -1,3 +1,4 @@
+
 <h1>Ticket Details</h1>
 
 <p><strong>Title:</strong> <%= @ticket.title %></p>
@@ -13,5 +14,59 @@
 <p><strong>Assigned to:</strong>
   <%= @ticket.assignee&.name || "Not assigned" %>
 </p>
+
+
+<% if Current.user.admin? %>
+
+  <h2>Assignment Management</h2>
+
+  <%= form_with url: assign_ticket_path(@ticket), method: :patch do |form| %>
+
+    <%= form.label :assignee_id, "Select a developer" %>
+
+    <%= form.collection_select :assignee_id,
+        @available_assignees,
+        :id,
+        :name,
+        prompt: "Choose a developer" %>
+
+    <%= form.submit(@ticket.assignee ? "Reassign Ticket" : "Assign Ticket") %>
+
+  <% end %>
+
+<% end %>
+
+
+<h2>Status Management</h2>
+
+<% if @ticket.assignee_id == Current.user.id && @ticket.status == "Open" %>
+
+  <%= button_to "Start Working",
+      update_status_ticket_path(@ticket),
+      method: :patch,
+      params: { ticket: { status: "In Progress" } } %>
+
+<% end %>
+
+
+<% if @ticket.assignee_id == Current.user.id && @ticket.status == "In Progress" %>
+
+  <%= button_to "Mark as Resolved",
+      update_status_ticket_path(@ticket),
+      method: :patch,
+      params: { ticket: { status: "Resolved" } } %>
+
+<% end %>
+
+
+<% if @ticket.status != "Closed" &&
+    (@ticket.user_id == Current.user.id || Current.user.admin?) %>
+
+  <%= button_to "Close Ticket",
+      update_status_ticket_path(@ticket),
+      method: :patch,
+      params: { ticket: { status: "Closed" } } %>
+
+<% end %>
 
 <%= link_to "Back to Tickets", tickets_path %>
