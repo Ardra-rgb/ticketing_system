@@ -1,20 +1,20 @@
 class TicketsController < ApplicationController
   def index
   if Current.user.admin?
-    @tickets = Ticket.all
+    @tickets = Ticket.all.order(:id)
   else
-    @created_tickets = Current.user.tickets
-    @assigned_tickets = Current.user.assigned_tickets
+    @created_tickets = Current.user.tickets.order(:id)
+    @assigned_tickets = Current.user.assigned_tickets.order(:id)
   end
 end
 
   def show
   @ticket = visible_tickets.find(params[:id])
 
-  if Current.user.admin?
-    @available_assignees = User.where(role: "regular")
+    if Current.user.admin?
+      @available_assignees = User.where(role: "regular")
+    end
   end
-end
 
   def new
     @ticket = Ticket.new
@@ -31,41 +31,47 @@ end
     end
   end
   def assign
-  @ticket = Ticket.find(params[:id])
+    @ticket = Ticket.find(params[:id])
+    puts "========== ASSIGN ACTION CALLED =========="
+    puts "PARAMETERS: #{params.inspect}"
+    puts "========== ASSIGN ACTION CALLED =========="
+    puts "PARAMETERS: #{params.inspect}"
 
-  unless Current.user.admin?
-    redirect_to ticket_path(@ticket), alert: "Not authorized."
-    return
-  end
+    unless Current.user.admin?
+      redirect_to ticket_path(@ticket), alert: "Not authorized."
+      return
+    end
 
-  assignee = User.find_by(id: params[:assignee_id], role: "regular")
+    assignee = User.find_by(id: params[:assignee_id], role: "regular")
 
-  if assignee.nil?
-    redirect_to ticket_path(@ticket), alert: "Invalid assignee."
-    return
-  end
+    if assignee.nil?
+      redirect_to ticket_path(@ticket), alert: "Invalid assignee."
+      return
+    end
 
-  old_assignee = @ticket.assignee
+    old_assignee = @ticket.assignee
+    
+  
+    begin
+      ActiveRecord::Base.transaction do
+         
+        puts "PARAMETERS: #{@ticket.update!(assignee: assignee)}"
+         puts "hello"
+        @ticket.ticket_histories.create!(
+          user: Current.user,
+          event_type: "assignment",
+          old_value: old_assignee&.name || "Not assigned",
+          new_value: assignee.name
+        )
+      end
 
-begin
-  ActiveRecord::Base.transaction do
-    @ticket.update!(assignee: assignee)
+      redirect_to ticket_path(@ticket), notice: "Ticket assigned successfully."
 
-    @ticket.ticket_histories.create!(
-      user: Current.user,
-      event_type: "assignment",
-      old_value: old_assignee&.name || "Not assigned",
-      new_value: assignee.name
-    )
-  end
-
-  redirect_to ticket_path(@ticket), notice: "Ticket assigned successfully."
-
-rescue ActiveRecord::RecordInvalid => e
-  redirect_to ticket_path(@ticket),
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to ticket_path(@ticket),
               alert: e.record.errors.full_messages.to_sentence
-end   
-end
+    end   
+  end
 
 
 

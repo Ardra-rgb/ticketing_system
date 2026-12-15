@@ -8,9 +8,9 @@ class Ticket < ApplicationRecord
   validates :title, presence: true
   validates :description, presence: true
 
-  validates :priority, inclusion: {
-    in: %w[Low Medium High]
-  }
+ validates :priority, inclusion: {
+  in: %w[Low Medium High]
+ }, allow_nil: true
 
   validates :status, inclusion: {
     in: %w[Open In\ Progress Resolved Closed Rejected]

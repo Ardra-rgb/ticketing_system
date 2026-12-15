@@ -7,11 +7,14 @@ Rails.application.routes.draw do
       get "tickets/new", to: "tickets#new"
       post "tickets", to: "tickets#create"
       get "tickets/:id", to: "tickets#show", as: :ticket
+
       patch "tickets/:id/assign",
       to: "tickets#assign",
       as: :assign_ticket
+
       get "sign_up", to: "registrations#new"
       post "sign_up", to: "registrations#create"
+      
       patch "tickets/:id/update_status",
       to: "tickets#update_status",
       as: :update_status_ticket

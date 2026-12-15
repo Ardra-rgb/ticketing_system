@@ -20,7 +20,7 @@
 
   <h2>Assignment Management</h2>
 
-  <%= form_with url: assign_ticket_path(@ticket), method: :patch do |form| %>
+  <%= form_with url: assign_ticket_path(@ticket), method: :patch,local: true do |form| %>
 
     <%= form.label :assignee_id, "Select a developer" %>
 
@@ -29,7 +29,7 @@
         :id,
         :name,
         prompt: "Choose a developer" %>
-
+    
     <%= form.submit(@ticket.assignee ? "Reassign Ticket" : "Assign Ticket") %>
 
   <% end %>
