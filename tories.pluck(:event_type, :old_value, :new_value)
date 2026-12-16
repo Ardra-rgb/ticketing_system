@@ -1,0 +1,37 @@
+=> 
+[[32m#<TicketHistory:0x000074c4ba81ccb8[0m
+  [36mid[0m: [34m[1m14[0m,
+  [36mticket_id[0m: [34m[1m3[0m,
+  [36muser_id[0m: [34m[1m3[0m,
+  [36mevent_type[0m: [31m[1m"[0m[31massignment[0m[31m[1m"[0m,
+  [36mold_value[0m: [31m[1m"[0m[31mNot assigned[0m[31m[1m"[0m,
+  [36mnew_value[0m: [31m[1m"[0m[31mrahul[0m[31m[1m"[0m,
+  [36mcreated_at[0m: [31m[1m"[0m[31m2026-12-15 09:59:13.729029000 +0000[0m[31m[1m"[0m,
+  [36mupdated_at[0m: [31m[1m"[0m[31m2026-12-15 09:59:13.729029000 +0000[0m[31m[1m"[0m[32m>[0m,
+ [32m#<TicketHistory:0x000074c4ba174258[0m
+  [36mid[0m: [34m[1m19[0m,
+  [36mticket_id[0m: [34m[1m3[0m,
+  [36muser_id[0m: [34m[1m3[0m,
+  [36mevent_type[0m: [31m[1m"[0m[31massignment[0m[31m[1m"[0m,
+  [36mold_value[0m: [31m[1m"[0m[31mNot assigned[0m[31m[1m"[0m,
+  [36mnew_value[0m: [31m[1m"[0m[31mAlice[0m[31m[1m"[0m,
+  [36mcreated_at[0m: [31m[1m"[0m[31m2026-12-15 10:37:01.709554000 +0000[0m[31m[1m"[0m,
+  [36mupdated_at[0m: [31m[1m"[0m[31m2026-12-15 10:37:01.709554000 +0000[0m[31m[1m"[0m[32m>[0m,
+ [32m#<TicketHistory:0x000074c4ba174118[0m
+  [36mid[0m: [34m[1m20[0m,
+  [36mticket_id[0m: [34m[1m3[0m,
+  [36muser_id[0m: [34m[1m3[0m,
+  [36mevent_type[0m: [31m[1m"[0m[31massignment[0m[31m[1m"[0m,
+  [36mold_value[0m: [31m[1m"[0m[31mNot assigned[0m[31m[1m"[0m,
+  [36mnew_value[0m: [31m[1m"[0m[31manu[0m[31m[1m"[0m,
+  [36mcreated_at[0m: [31m[1m"[0m[31m2026-12-15 11:06:02.528138000 +0000[0m[31m[1m"[0m,
+  [36mupdated_at[0m: [31m[1m"[0m[31m2026-12-15 11:06:02.528138000 +0000[0m[31m[1m"[0m[32m>[0m,
+ [32m#<TicketHistory:0x000074c4ba173fd8[0m
+  [36mid[0m: [34m[1m21[0m,
+  [36mticket_id[0m: [34m[1m3[0m,
+  [36muser_id[0m: [34m[1m3[0m,
+  [36mevent_type[0m: [31m[1m"[0m[31massignment[0m[31m[1m"[0m,
+  [36mold_value[0m: [31m[1m"[0m[31manu[0m[31m[1m"[0m,
+  [36mnew_value[0m: [31m[1m"[0m[31mAlice[0m[31m[1m"[0m,
+  [36mcreated_at[0m: [31m[1m"[0m[31m2026-12-15 11:06:11.193545000 +0000[0m[31m[1m"[0m,
+  [36mupdated_at[0m: [31m[1m"[0m[31m2026-12-15 11:06:11.193545000 +0000[0m[31m[1m"[0m[32m>[0m]

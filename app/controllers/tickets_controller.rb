@@ -75,6 +75,47 @@ end
 
 
 
+def reject
+  @ticket = Ticket.find(params[:id])
+
+  unless Current.user.admin?
+    redirect_to ticket_path(@ticket), alert: "Not authorized."
+    return
+  end
+
+  if @ticket.status.in?(%w[Closed Rejected])
+    redirect_to ticket_path(@ticket), alert: "This ticket cannot be rejected."
+    return
+  end
+
+  old_status = @ticket.status
+  rejection_reason = params[:rejection_reason].presence
+
+  begin
+    ActiveRecord::Base.transaction do
+      @ticket.update!(
+        status: "Rejected",
+        rejection_reason: rejection_reason
+      )
+
+      @ticket.ticket_histories.create!(
+        user: Current.user,
+        event_type: "rejection",
+        old_value: old_status,
+        new_value: rejection_reason.presence || "Rejected (no reason provided)"
+      )
+    end
+
+    redirect_to ticket_path(@ticket),
+                notice: "Ticket rejected successfully."
+
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to ticket_path(@ticket),
+                alert: e.record.errors.full_messages.to_sentence
+  end
+end
+
+
 def update_status
   @ticket = visible_tickets.find(params[:id])
 

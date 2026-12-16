@@ -18,6 +18,10 @@ Rails.application.routes.draw do
       patch "tickets/:id/update_status",
       to: "tickets#update_status",
       as: :update_status_ticket
+
+      patch "tickets/:id/reject",
+      to: "tickets#reject",
+      as: :reject_ticket
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check

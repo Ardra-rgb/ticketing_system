@@ -18,9 +18,9 @@ class Ticket < ApplicationRecord
 
   # Define the permitted status transitions
   STATUS_TRANSITIONS = {
-  "Open" => ["In Progress", "Closed"],
-  "In Progress" => ["Resolved", "Closed"],
-  "Resolved" => ["Closed"],
+  "Open" => ["In Progress", "Closed", "Rejected"],
+  "In Progress" => ["Resolved", "Closed", "Rejected"],
+  "Resolved" => ["Closed", "Rejected"],
   "Closed" => [],
   "Rejected" => []
 }.freeze
