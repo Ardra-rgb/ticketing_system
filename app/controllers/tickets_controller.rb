@@ -56,7 +56,7 @@ end
       ActiveRecord::Base.transaction do
          
         puts "PARAMETERS: #{@ticket.update!(assignee: assignee)}"
-         puts "hello"
+         
         @ticket.ticket_histories.create!(
           user: Current.user,
           event_type: "assignment",
@@ -169,8 +169,9 @@ def status_change_authorized?(new_status)
   when "In Progress", "Resolved"
     @ticket.assignee_id == Current.user.id
 
-  when "Closed"
-    @ticket.user_id == Current.user.id || Current.user.admin?
+ when "Closed"
+  @ticket.status == "Resolved" &&
+    (@ticket.user_id == Current.user.id || Current.user.admin?)
 
   else
     false

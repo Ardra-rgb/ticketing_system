@@ -20,7 +20,7 @@ class Ticket < ApplicationRecord
   STATUS_TRANSITIONS = {
   "Open" => ["In Progress", "Closed", "Rejected"],
   "In Progress" => ["Resolved", "Closed", "Rejected"],
-  "Resolved" => ["Closed", "Rejected"],
+  "Resolved" => ["Closed"],
   "Closed" => [],
   "Rejected" => []
 }.freeze

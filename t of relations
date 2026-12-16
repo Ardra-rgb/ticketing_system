@@ -1,0 +1,22 @@
+               List of relations
+ Schema |         Name         | Type  | Owner 
+--------+----------------------+-------+-------
+ public | ar_internal_metadata | table | ardra
+ public | schema_migrations    | table | ardra
+ public | sessions             | table | ardra
+ public | ticket_histories     | table | ardra
+ public | tickets              | table | ardra
+ public | users                | table | ardra
+(6 rows)
+
+               List of relations
+ Schema |         Name         | Type  | Owner 
+--------+----------------------+-------+-------
+ public | ar_internal_metadata | table | ardra
+ public | schema_migrations    | table | ardra
+ public | sessions             | table | ardra
+ public | ticket_histories     | table | ardra
+ public | tickets              | table | ardra
+ public | users                | table | ardra
+(6 rows)
+

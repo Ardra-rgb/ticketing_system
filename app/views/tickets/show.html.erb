@@ -64,7 +64,7 @@
         method: :patch, params: { ticket: { status: "Resolved" } } %>
   <% end %>
 
-  <% if @ticket.status != "Closed" &&
+  <% if @ticket.status != "Resolved" &&
       (@ticket.user_id == Current.user.id || Current.user.admin?) %>
     <%= button_to "Close Ticket", update_status_ticket_path(@ticket),
         method: :patch, params: { ticket: { status: "Closed" } } %>

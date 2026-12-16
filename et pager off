@@ -1,0 +1,10 @@
+      table_name      
+----------------------
+ ar_internal_metadata
+ schema_migrations
+ sessions
+ ticket_histories
+ tickets
+ users
+(6 rows)
+
