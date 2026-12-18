@@ -1,126 +1,209 @@
 
-<h1>Ticket Details</h1>
+<div class="ticket-details-page">
 
-<p><strong>Title:</strong> <%= @ticket.title %></p>
+  <h1>Ticket Details</h1>
 
-<p><strong>Description:</strong> <%= @ticket.description %></p>
+  <!-- Ticket Information -->
+  <div class="ticket-details-card">
 
-<p><strong>Priority:</strong> <%= @ticket.priority %></p>
+    <h2><%= @ticket.title %></h2>
 
-<p><strong>Status:</strong> <%= @ticket.status %></p>
+    <p><strong>Ticket ID:</strong> #<%= @ticket.id %></p>
 
-<p><strong>Created by:</strong> <%= @ticket.user.name %></p>
+    <p>
+      <strong>Description:</strong>
+      <%= @ticket.description %>
+    </p>
 
-<p><strong>Assigned to:</strong>
-  <%= @ticket.assignee&.name || "Not assigned" %>
-</p>
+    <p>
+      <strong>Priority:</strong>
+      <span class="ticket-priority">
+        <%= @ticket.priority %>
+      </span>
+    </p>
 
+    <p>
+      <strong>Status:</strong>
+      <span class="ticket-status">
+        <%= @ticket.status %>
+      </span>
+    </p>
 
+    <p><strong>Created by:</strong> <%= @ticket.user.name %></p>
 
-<% unless %w[Rejected Closed].include?(@ticket.status) %>
+    <p>
+      <strong>Assigned to:</strong>
+      <%= @ticket.assignee&.name || "Not assigned" %>
+    </p>
 
-  <% if Current.user.admin? %>
-    <h2>Assignment Management</h2>
-
-    <%= form_with url: assign_ticket_path(@ticket),
-        method: :patch, local: true do |form| %>
-
-      <%= form.label :assignee_id, "Select a developer" %>
-
-      <%= form.collection_select :assignee_id,
-          @available_assignees, :id, :name,
-          prompt: "Choose a developer" %>
-
-      <%= form.submit(@ticket.assignee ? "Reassign Ticket" : "Assign Ticket") %>
+    <% if @ticket.status == "Rejected" && @ticket.rejection_reason.present? %>
+      <p>
+        <strong>Rejection Reason:</strong>
+        <%= @ticket.rejection_reason %>
+      </p>
     <% end %>
-  <% end %>
+
+  </div>
 
 
-  <% if Current.user.admin? %>
-    <h2>Reject Ticket</h2>
+  <!-- Ticket Actions -->
+  <% unless %w[Rejected Closed].include?(@ticket.status) %>
 
-    <%= form_with url: reject_ticket_path(@ticket),
-        method: :patch, local: true do |form| %>
+    <div class="ticket-actions-card">
 
-      <%= form.label :rejection_reason, "Reason for Rejection" %>
+      <% if Current.user.admin? %>
 
-      <%= form.text_area :rejection_reason,
-          placeholder: "Enter rejection reason" %>
+        <h2>Assignment Management</h2>
 
-      <%= form.submit "Reject Ticket" %>
-    <% end %>
-  <% end %>
+        <%= form_with url: assign_ticket_path(@ticket),
+            method: :patch, local: true do |form| %>
 
+          <div class="form-group">
 
-  <h2>Status Management</h2>
+            <%= form.label :assignee_id, "select a developer" %>
 
-  <% if @ticket.assignee_id == Current.user.id && @ticket.status == "Open" %>
-    <%= button_to "Start Working", update_status_ticket_path(@ticket),
-        method: :patch, params: { ticket: { status: "In Progress" } } %>
-  <% end %>
+            <%= form.collection_select :assignee_id,
+                @available_assignees, :id, :name,
+                { prompt: "Choose a developer" },
+                { class: "ticket-input" } %>
 
-  <% if @ticket.assignee_id == Current.user.id && @ticket.status == "In Progress" %>
-    <%= button_to "Mark as Resolved", update_status_ticket_path(@ticket),
-        method: :patch, params: { ticket: { status: "Resolved" } } %>
-  <% end %>
+          </div>
 
-  <% if @ticket.status != "Resolved" &&
-      (@ticket.user_id == Current.user.id || Current.user.admin?) %>
-    <%= button_to "Close Ticket", update_status_ticket_path(@ticket),
-        method: :patch, params: { ticket: { status: "Closed" } } %>
-  <% end %>
+          <%= form.submit(
+              @ticket.assignee ? "Reassign Ticket" : "Assign Ticket",
+              class: "ticket-action-button"
+          ) %>
 
-<% end %>
+        <% end %>
 
+        <hr>
 
-<hr>
+        <h2>Reject Ticket</h2>
 
-<h2>Ticket History</h2>
+        <%= form_with url: reject_ticket_path(@ticket),
+            method: :patch, local: true do |form| %>
 
-<% if @ticket.ticket_histories.any? %>
+          <div class="form-group">
 
-  <% @ticket.ticket_histories.order(created_at: :asc).each do |history| %>
+            <%= form.label :rejection_reason, "Reason for Rejection (optional)" %>
 
-    <div class="history-entry">
+            <%= form.text_area :rejection_reason,
+                placeholder: "Enter rejection reason",
+                class: "ticket-input" %>
 
-      <% if history.event_type == "status" %>
+          </div>
 
-        <p>
-          <strong>Status changed:</strong>
-          <%= history.old_value %> →
-          <%= history.new_value %>
-        </p>
+          <%= form.submit "Reject Ticket",
+              class: "ticket-action-button" %>
 
-      <% elsif history.event_type == "assignment" %>
+        <% end %>
 
-        <p>
-          <strong>Assignment changed:</strong>
-          <%= history.old_value %> →
-          <%= history.new_value %>
-        </p>
+        <hr>
 
       <% end %>
 
-      <p>
-        <strong>Performed by:</strong>
-        <%= history.user.name %>
-      </p>
 
-      <p>
-        <strong>Date:</strong>
-        <%= history.created_at.strftime("%d %b %Y, %I:%M %p") %>
-      </p>
+      <h2>Status Management</h2>
+
+      <% if @ticket.assignee_id == Current.user.id && @ticket.status == "Open" %>
+
+        <%= button_to "Start Working",
+            update_status_ticket_path(@ticket),
+            method: :patch,
+            params: { ticket: { status: "In Progress" } },
+            class: "ticket-action-button" %>
+
+      <% end %>
+
+
+      <% if @ticket.assignee_id == Current.user.id && @ticket.status == "In Progress" %>
+
+        <%= button_to "Mark as Resolved",
+            update_status_ticket_path(@ticket),
+            method: :patch,
+            params: { ticket: { status: "Resolved" } },
+            class: "ticket-action-button" %>
+
+      <% end %>
+
+
+      <% if @ticket.status == "Resolved" &&
+          (@ticket.user_id == Current.user.id || Current.user.admin?) %>
+
+        <%= button_to "Close Ticket",
+            update_status_ticket_path(@ticket),
+            method: :patch,
+            params: { ticket: { status: "Closed" } },
+            class: "ticket-action-button" %>
+
+      <% end %>
 
     </div>
 
-    <hr>
-
   <% end %>
 
-<% else %>
 
-  <p>No history available for this ticket.</p>
+  <!-- Ticket History -->
+  <div class="ticket-history-card">
 
-<% end %>
+    <h2>Ticket History</h2>
 
-<%= link_to "Back to Tickets", tickets_path %>
+    <% if @ticket.ticket_histories.any? %>
+
+      <% @ticket.ticket_histories.order(created_at: :desc).each do |history| %>
+
+        <div class="history-entry">
+
+          <% if history.event_type == "status" %>
+
+            <p>
+              <strong>Status changed:</strong>
+              <%= history.old_value %> →
+              <%= history.new_value %>
+            </p>
+
+          <% elsif history.event_type == "assignment" %>
+
+            <p>
+              <strong>Assignment changed:</strong>
+              <%= history.old_value %> →
+              <%= history.new_value %>
+            </p>
+
+          <% elsif history.event_type == "rejection" %>
+
+            <p>
+              <strong>Ticket rejected:</strong>
+              <%= history.old_value %> →
+              <%= history.new_value %>
+            </p>
+
+          <% end %>
+
+          <p>
+            <strong>Performed by:</strong>
+            <%= history.user.name %>
+          </p>
+
+          <p>
+            <strong>Date:</strong>
+            <%= history.created_at.strftime("%d %b %Y, %I:%M %p") %>
+          </p>
+
+        </div>
+
+      <% end %>
+
+    <% else %>
+
+      <p>No history available for this ticket.</p>
+
+    <% end %>
+
+  </div>
+
+
+  <%= link_to "Back to Tickets", tickets_path,
+      class: "back-to-tickets-button" %>
+
+</div>

@@ -1,20 +1,50 @@
-<h1> Create an Account</h1>
-<%= form_with model: @user, url: sign_up_path do |form| %>
-    <div>
-    <%=form.label :name %>
-    <%=form.text_field :name%>
+
+<div class="auth-page">
+  <div class="auth-container">
+
+    <div class="auth-header">
+      <h1>Create an Account</h1>
+      <p>Sign up to get started</p>
     </div>
-    <div>
-    <%= form.label :email %>
-    <%= form.email_field :email %>
-    </div>
-    <div>
-    <%=form.label :password %>
-    <%=form.password_field :password%>
-    </div>
-    <div>
-    <%=form.label :password_confirmation %>
-    <%=form.password_field :password_confirmation%>
-    </div>
-    <%= form.submit "Register"%>
-    <%end%>
+
+    <%= form_with model: @user, url: sign_up_path do |form| %>
+
+      <div class="auth-form-group">
+        <%= form.label :name %>
+        <%= form.text_field :name,
+            placeholder: "Enter your full name",
+            class: "auth-input" %>
+      </div>
+
+      <div class="auth-form-group">
+        <%= form.label :email %>
+        <%= form.email_field :email,
+            placeholder: "Enter your email address",
+            class: "auth-input" %>
+      </div>
+
+      <div class="auth-form-group">
+        <%= form.label :password %>
+        <%= form.password_field :password,
+            placeholder: "Create a password",
+            class: "auth-input" %>
+      </div>
+
+      <div class="auth-form-group">
+        <%= form.label :password_confirmation %>
+        <%= form.password_field :password_confirmation,
+            placeholder: "Confirm your password",
+            class: "auth-input" %>
+      </div>
+
+      <%= form.submit "Register", class: "auth-submit-btn" %>
+
+    <% end %>
+
+    <p class="login-link">
+      Already have an account?
+      <%= link_to "Sign in", new_session_path %>
+    </p>
+
+  </div>
+</div>

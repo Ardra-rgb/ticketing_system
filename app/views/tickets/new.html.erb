@@ -1,27 +1,57 @@
-<h1>New Ticket</h1>
 
-<% if @ticket.errors.any? %>
-  <ul>
-    <% @ticket.errors.full_messages.each do |message| %>
-      <li><%= message %></li>
+<div class="new-ticket-page">
+
+  <div class="ticket-form-container">
+
+    <div class="form-header">
+      <h1>Create New Ticket</h1>
+      <p>Fill in the details below to create a support ticket.</p>
+    </div>
+
+    <% if @ticket.errors.any? %>
+      <div class="error-messages">
+        <h3>Please correct the following errors:</h3>
+        <ul>
+          <% @ticket.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
     <% end %>
-  </ul>
-<% end %>
 
-<%= form_with model: @ticket do |form| %>
-  <div>
-    <%= form.label :title %>
-    <p><%= form.text_field :title %></p>
+    <%= form_with model: @ticket do |form| %>
+
+      <div class="form-group">
+        <%= form.label :title, "Ticket Title" %>
+        <%= form.text_field :title,
+            placeholder: "Enter ticket title",
+            class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :description, "Description" %>
+        <%= form.text_area :description,
+            placeholder: "Describe your issue in detail...",
+            rows: 5,
+            class: "form-input description-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :priority, "Priority" %>
+        <%= form.select :priority,
+            ["Low", "Medium", "High"],
+            { prompt: "Select priority" },
+            { class: "form-input" } %>
+      </div>
+
+      <%= form.submit "Create Ticket", class: "create-ticket-btn" %>
+
+    <% end %>
+
+    <div class="back-link">
+      <%= link_to "← Back to Tickets", tickets_path %>
+    </div>
+
   </div>
 
-  <div>
-    <%= form.label :description %>
-    <p><%= form.text_area :description %></p>
-  </div>
-  <div>
-    <p><%= form.label :priority %>
-    <%= form.select :priority, ["Low", "Medium", "High"], prompt: "Select priority" %></p>
-  </div>
-  <%= form.submit "Create Ticket" %>
-<% end %>
-<p><%= link_to "Back to Tickets", tickets_path %></p>
+</div>

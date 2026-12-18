@@ -74,7 +74,7 @@ h2 {
 }
 
 /* Create ticket button */
-.create-ticket-btn {
+.create-ticket-btns {
   display: inline-block;
   padding: 10px 18px;
   background-color: #2457a7;
@@ -83,6 +83,7 @@ h2 {
   border-radius: 6px;
   margin-bottom: 15px;
 }
+
 
 .create-ticket-btn:hover {
   background-color: #193f7a;
