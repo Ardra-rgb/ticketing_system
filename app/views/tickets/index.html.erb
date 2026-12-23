@@ -199,6 +199,8 @@
       <% end %>
 
   </div>
+  <%= paginate @tickets %>
+    
 
 <% else %>
 
@@ -249,7 +251,7 @@
         <p><strong>Status:</strong> <%= ticket.status %></p>
 
       </div>
-
+      
     <% end %>
 
     <% if @assigned_tickets.empty? %>
@@ -257,5 +259,6 @@
     <% end %>
 
   </div>
-
+<%= paginate @created_tickets,
+      param_name: :created_page %>
 <% end %>

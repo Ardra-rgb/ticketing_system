@@ -51,29 +51,45 @@ def index
     tickets = tickets.where(assignee_id: nil)
   end
 
+  # Consistent ordering: newest first, then highest ID
+  tickets = tickets.order(created_at: :desc, id: :desc)
+
   # Display results according to user role
   if Current.user.admin?
 
     case params[:view]
     when "created"
-      @tickets = tickets.where(user_id: Current.user.id).order(:id)
+      @tickets = tickets
+        .where(user_id: Current.user.id)
+        .page(params[:page])
+        .per(10)
 
     when "assigned"
-      @tickets = tickets.where(assignee_id: Current.user.id).order(:id)
+      @tickets = tickets
+        .where(assignee_id: Current.user.id)
+        .page(params[:page])
+        .per(10)
 
     else
-      @tickets = tickets.order(:id)
+      @tickets = tickets
+        .page(params[:page])
+        .per(10)
     end
 
   else
 
-    @created_tickets = tickets.where(user_id: Current.user.id).order(:id)
+    @created_tickets = tickets
+      .where(user_id: Current.user.id)
+      .page(params[:created_page])
+      .per(10)
 
-    @assigned_tickets = tickets.where(assignee_id: Current.user.id).order(:id)
+    @assigned_tickets = tickets
+      .where(assignee_id: Current.user.id)
+      .page(params[:assigned_page])
+      .per(10)
 
   end
 end
-
 
 
   def show
