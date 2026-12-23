@@ -27,30 +27,48 @@
 <body>
 
   <% if authenticated? %>
-    <nav class="main-navbar">
+    
+      <nav class="main-navbar">
 
-      <div class="navbar-brand">
-        Ticketing System
-      </div>
+        <div class="navbar-brand">
 
-      <div class="navbar-links">
+          <div>Ticketing System</div>
 
-        <%= link_to "Tickets", tickets_path %>
+          <%= link_to profile_path, class: "navbar-profile-picture-link" do %>
 
-        <% if Current.user&.admin? %>
-          <%= link_to "User Management", users_path %>
-        <% end %>
+            <div class="navbar-profile-placeholder">
+              <%= Current.user.name.first.upcase %>
+            </div>
 
-        <%= link_to "My Profile", profile_path %>
+            <span class="navbar-profile-name">
+              <%= Current.user.name %>
+            </span>
 
-        <%= button_to "Logout",
-            session_path,
-            method: :delete,
-            class: "navbar-logout-btn" %>
+          <% end %>
 
-      </div>
+        </div>
 
-    </nav>
+        <div class="navbar-links">
+
+          <%= link_to "Tickets", tickets_path %>
+
+          <% if Current.user&.admin? %>
+            <%= link_to "User Management", users_path %>
+          <% end %>
+
+          <%= link_to "Edit Profile",
+              profile_path,
+              class: "navbar-edit-profile-btn" %>
+
+          <%= button_to "Logout",
+              session_path,
+              method: :delete,
+              class: "navbar-logout-btn" %>
+
+        </div>
+
+      </nav>
+
   <% end %>
 
   <%= yield %>

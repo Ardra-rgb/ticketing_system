@@ -107,6 +107,7 @@ end
   def create
     @ticket = Current.user.tickets.new(ticket_params)
     @ticket.status = "Open"
+    @ticket.priority = "Low" if @ticket.priority.blank?
 
     if @ticket.save
       redirect_to tickets_path, notice: "Ticket created successfully."

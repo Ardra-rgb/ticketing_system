@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_044827) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_083520) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,7 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_044827) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority"
+    t.string "priority", default: "Low"
     t.bigint "assignee_id"
     t.text "rejection_reason"
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
