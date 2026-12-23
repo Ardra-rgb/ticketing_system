@@ -1,0 +1,57 @@
+
+<%= stylesheet_link_tag "users_index", "data-turbo-track": "reload" %>
+
+<div class="users-page">
+
+  <div class="users-header">
+    <div>
+      <h1>My Profile</h1>
+      <p>View and manage your account information.</p>
+    </div>
+  </div>
+
+  <div class="user-card">
+
+    <div class="user-avatar">
+      <%= @user.name.first.upcase %>
+    </div>
+
+    <h2><%= @user.name %></h2>
+    <p><%= @user.email %></p>
+
+    <p>
+      Role:
+      <%= @user.admin? ? "Administrator" : "Regular User" %>
+    </p>
+
+    <p>
+      Account status:
+      <%= @user.is_active? ? "Active" : "Deactivated" %>
+    </p>
+
+    <%= link_to "Edit Profile",
+        edit_profile_path,
+        class: "user-edit-btn" %>
+   
+  </div>
+  <div class="profile-danger-zone">
+
+  <h3>Deactivate Account</h3>
+
+  <p>
+    Deactivating your account will prevent you from logging in.
+    Your existing tickets and history will be retained.
+  </p>
+
+  <%= button_to "Deactivate My Account",
+      deactivate_profile_path,
+      method: :patch,
+      class: "user-delete-btn",
+      form: {
+        data: {
+          turbo_confirm: "Are you sure you want to deactivate your account?"
+        }
+      } %>
+
+</div>
+</div>

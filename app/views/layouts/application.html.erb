@@ -23,11 +23,38 @@
     <%= javascript_importmap_tags %>
   </head>
 
- <body>
+ 
+<body>
+
   <% if authenticated? %>
-    <%= button_to "Logout", session_path, method: :delete %>
+    <nav class="main-navbar">
+
+      <div class="navbar-brand">
+        Ticketing System
+      </div>
+
+      <div class="navbar-links">
+
+        <%= link_to "Tickets", tickets_path %>
+
+        <% if Current.user&.admin? %>
+          <%= link_to "User Management", users_path %>
+        <% end %>
+
+        <%= link_to "My Profile", profile_path %>
+
+        <%= button_to "Logout",
+            session_path,
+            method: :delete,
+            class: "navbar-logout-btn" %>
+
+      </div>
+
+    </nav>
   <% end %>
 
   <%= yield %>
+
 </body>
+
 </html>

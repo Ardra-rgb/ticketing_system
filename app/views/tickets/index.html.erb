@@ -1,10 +1,123 @@
 
+
+<details class="ticket-filters">
+
+  <summary>
+    <span class="filter-title">
+      Search and Filter Tickets
+    </span>
+    <span class="filter-subtitle">
+      Find tickets using search and filters
+    </span>
+  </summary>
+
+  <div class="ticket-filter-content">
+
+    <%= form_with url: tickets_path, method: :get, local: true do |form| %>
+
+      <%= form.hidden_field :view, value: params[:view] %>
+
+      <div class="filter-group">
+        <%= form.label :search, "Search Tickets" %>
+
+        <%= form.text_field :search,
+            value: params[:search],
+            placeholder: "Search by ID, title, name, email or priority...",
+            class: "ticket-input" %>
+      </div>
+
+      <div class="filter-row">
+
+        <div class="filter-group">
+          <%= form.label :status, "Status" %>
+
+          <%= form.select :status,
+              options_for_select(
+                [["All Statuses", ""]] +
+                @status_options.map { |status| [status, status] },
+                params[:status]
+              ),
+              {},
+              class: "ticket-input" %>
+        </div>
+
+        <div class="filter-group">
+          <%= form.label :priority, "Priority" %>
+
+          <%= form.select :priority,
+              options_for_select(
+                [["All Priorities", ""]] +
+                @priority_options.map { |priority| [priority, priority] },
+                params[:priority]
+              ),
+              {},
+              class: "ticket-input" %>
+        </div>
+
+      </div>
+
+      <div class="filter-group">
+        <%= form.label :assignment, "Assignment Status" %>
+
+        <%= form.select :assignment,
+            options_for_select(
+              [
+                ["All Tickets", ""],
+                ["Assigned Tickets", "assigned"],
+                ["Unassigned Tickets", "unassigned"]
+              ],
+              params[:assignment]
+            ),
+            {},
+            class: "ticket-input" %>
+      </div>
+
+      <div class="filter-actions">
+        <%= form.submit "Apply Filters",
+            class: "ticket-action-button" %>
+
+        <%= link_to "Clear Filters",
+            tickets_path(view: params[:view]),
+            class: "back-to-tickets-button" %>
+      </div>
+
+    <% end %>
+
+  </div>
+
+</details>
+
+
 <% if Current.user.admin? %>
 
-  <h1>All Tickets</h1>
+  <h1>Ticket Dashboard</h1>
+
+  <div class="admin-ticket-tabs">
+
+    <%= link_to "All Tickets",
+        tickets_path,
+        class: "admin-ticket-tab #{params[:view].blank? ? 'active' : ''}" %>
+
+    <%= link_to "Created by Me",
+        tickets_path(view: "created"),
+        class: "admin-ticket-tab #{params[:view] == 'created' ? 'active' : ''}" %>
+
+    <%= link_to "Assigned to Me",
+        tickets_path(view: "assigned"),
+        class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}" %>
+
+  </div>
+
+  <% if params[:view] == "created" %>
+    <h2>Tickets Created by Me</h2>
+  <% elsif params[:view] == "assigned" %>
+    <h2>Tickets Assigned to Me</h2>
+  <% else %>
+    <h2>All Tickets</h2>
+  <% end %>
 
   <%= link_to "Create New Ticket", tickets_new_path, class: "create-ticket-btn" %>
-
+  <%= link_to "User Management", users_path, class: "user-management-btn" %>
   <div class="ticket-container">
 
     <% @tickets.each do |ticket| %>
@@ -40,8 +153,8 @@
     <% end %>
 
     <% if @tickets.empty? %>
-      <p>No tickets available.</p>
-    <% end %>
+        <p>No tickets match the selected filters.</p>
+      <% end %>
 
   </div>
 
@@ -98,7 +211,7 @@
     <% end %>
 
     <% if @assigned_tickets.empty? %>
-      <p>No tickets have been assigned to you.</p>
+      <p>No matching tickets assigned to you.</p>
     <% end %>
 
   </div>

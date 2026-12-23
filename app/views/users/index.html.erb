@@ -1,0 +1,125 @@
+
+<%= stylesheet_link_tag "users_index", "data-turbo-track": "reload" %>
+
+<div class="users-page">
+
+  <div class="users-header">
+    <div>
+      <h1>User Management</h1>
+      <p>Manage registered users and their access permissions.</p>
+    </div>
+
+    <div class="users-header-actions">
+  <%= link_to "+ Create User", new_user_path, class: "user-update-btn" %>
+
+  <%= link_to "Back to Tickets", tickets_path, class: "users-back-btn" %>
+</div>
+  </div>
+
+  <div class="users-summary">
+    <div class="users-summary-card">
+      <span>Total Users</span>
+      <h2><%= @users.count %></h2>
+    </div>
+
+    <div class="users-summary-card">
+      <span>Administrators</span>
+      <h2><%= @users.count { |user| user.admin? } %></h2>
+    </div>
+
+    <div class="users-summary-card">
+      <span>Regular Users</span>
+      <h2><%= @users.count { |user| !user.admin? } %></h2>
+    </div>
+  </div>
+
+  <div class="users-section-heading">
+    <h2>Registered Users</h2>
+    <span><%= @users.count %> users</span>
+  </div>
+
+  <div class="users-grid">
+
+    <% @users.each do |user| %>
+
+      <div class="user-card">
+
+        <div class="user-card-header">
+
+          <div class="user-avatar">
+            <%= user.name.first.upcase %>
+          </div>
+
+          <div class="user-info">
+            <h3><%= user.name %></h3>
+            <p><%= user.email %></p>
+          </div>
+
+        </div>
+
+        <div class="user-role-display">
+
+          <span>Current Role</span>
+
+          <% if user.admin? %>
+            <span class="role-badge admin-badge">
+              Administrator
+            </span>
+          <% else %>
+            <span class="role-badge regular-badge">
+              Regular User
+            </span>
+          <% end %>
+
+        </div>
+
+        <div class="user-role-form">
+
+          <%= form_with model: user, method: :patch do |form| %>
+
+            <%= form.label :role, "Change User Role" %>
+
+            <div class="user-role-controls">
+
+              <%= form.select :role,
+                  options_for_select(
+                    [["Regular User", "regular"],
+                     ["Administrator", "admin"]],
+                    user.role
+                  ),
+                  {},
+                  class: "user-role-select" %>
+
+              <%= form.submit "Update",
+                  class: "user-update-btn" %>
+
+            </div>
+            <div class="user-card-actions">
+
+                <%= link_to "Edit",
+                    edit_user_path(user),
+                    class: "user-edit-btn" %>
+
+                <%= button_to "Delete",
+                    user_path(user),
+                    method: :delete,
+                    class: "user-delete-btn",
+                    form: {
+                        data: {
+                        turbo_confirm: "Are you sure you want to delete #{user.name}?"
+                        }
+                    } %>
+
+                </div>
+
+          <% end %>
+
+        </div>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+</div>

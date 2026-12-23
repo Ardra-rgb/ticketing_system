@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   has_secure_password
-
+  
+  attribute :is_active, :boolean, default: true
+  
   has_many :tickets, dependent: :destroy
   has_many :assigned_tickets, class_name: "Ticket",
                                foreign_key: "assignee_id"
@@ -10,6 +12,12 @@ class User < ApplicationRecord
   alias_attribute :email_address, :email
 
   has_many :ticket_histories, dependent: :destroy
+
+  validates :role, inclusion: { in: %w[admin regular] }
+
+  validates :name, presence: true
+  validates :email, presence: true,
+                      uniqueness: { case_sensitive: false }
 
   def admin?
     role == "admin"

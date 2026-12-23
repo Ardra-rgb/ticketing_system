@@ -1,12 +1,80 @@
 class TicketsController < ApplicationController
-  def index
+  
+
+
+def index
+  @status_options = ["Open", "In Progress", "Resolved", "Closed", "Rejected"]
+  @priority_options = ["Low", "Medium", "High"]
+
+  # Start with tickets the current user is authorized to view
+  tickets = visible_tickets
+
+  # Join users twice: once for creator and once for assignee
+  tickets = tickets.joins(
+    "LEFT JOIN users AS creators ON creators.id = tickets.user_id"
+  ).joins(
+    "LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id"
+  )
+
+  # Search by ticket ID, creator/assignee name,
+  # creator/assignee email, and priority
+  if params[:search].present?
+    search_term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:search].strip)}%"
+
+    tickets = tickets.where(
+      "CAST(tickets.id AS TEXT) ILIKE :search
+       OR creators.name ILIKE :search
+       OR creators.email ILIKE :search
+       OR assignees.name ILIKE :search
+       OR assignees.email ILIKE :search
+       OR tickets.priority ILIKE :search",
+      search: search_term
+    )
+  end
+
+  # Filter by status
+  if params[:status].present? && @status_options.include?(params[:status])
+    tickets = tickets.where(status: params[:status])
+  end
+
+  # Filter by priority
+  if params[:priority].present? && @priority_options.include?(params[:priority])
+    tickets = tickets.where(priority: params[:priority])
+  end
+
+  # Filter by assignment status
+  case params[:assignment]
+  when "assigned"
+    tickets = tickets.where.not(assignee_id: nil)
+
+  when "unassigned"
+    tickets = tickets.where(assignee_id: nil)
+  end
+
+  # Display results according to user role
   if Current.user.admin?
-    @tickets = Ticket.all.order(:id)
+
+    case params[:view]
+    when "created"
+      @tickets = tickets.where(user_id: Current.user.id).order(:id)
+
+    when "assigned"
+      @tickets = tickets.where(assignee_id: Current.user.id).order(:id)
+
+    else
+      @tickets = tickets.order(:id)
+    end
+
   else
-    @created_tickets = Current.user.tickets.order(:id)
-    @assigned_tickets = Current.user.assigned_tickets.order(:id)
+
+    @created_tickets = tickets.where(user_id: Current.user.id).order(:id)
+
+    @assigned_tickets = tickets.where(assignee_id: Current.user.id).order(:id)
+
   end
 end
+
+
 
   def show
   @ticket = visible_tickets.find(params[:id])
