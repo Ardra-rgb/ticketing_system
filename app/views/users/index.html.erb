@@ -6,6 +6,19 @@
   <div class="users-header">
     <div>
       <h1>User Management</h1>
+        
+      <% if notice %>
+        <div class="success-message">
+            <%= notice %>
+        </div>
+        <% end %>
+
+        <% if alert %>
+        <div class="error-message">
+            <%= alert %>
+        </div>
+        <% end %>
+
       <p>Manage registered users and their access permissions.</p>
     </div>
 

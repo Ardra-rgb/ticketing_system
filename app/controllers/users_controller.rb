@@ -44,9 +44,13 @@ class UsersController < ApplicationController
     end
 
     if @user.update(user_params)
-      redirect_to users_path, notice: "User updated successfully."
+      role_name = @user.admin? ? "Administrator" : "Regular User"
+
+      redirect_to users_path,
+        notice: "#{@user.name}'s role has been updated to #{role_name} successfully."
     else
-      render :edit, status: :unprocessable_entity
+      redirect_to users_path,
+        alert: @user.errors.full_messages.to_sentence
     end
   end
 
@@ -79,6 +83,12 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :role)
+    params.require(:user).permit(
+      :name,
+      :email,
+      :password,
+      :password_confirmation,
+      :role
+    )
   end
 end

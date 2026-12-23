@@ -310,3 +310,20 @@
 .user-delete-btn:hover {
   background: #fbdada;
 }
+.success-message {
+  background-color: #e6f7ed;
+  color: #18743b;
+  border: 1px solid #b7e4c7;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.error-message {
+  background-color: #fdeaea;
+  color: #b42318;
+  border: 1px solid #f5c2c0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
