@@ -158,9 +158,10 @@
 
 
 
-      <h2>Status Management</h2>
-
+      
       <% if @ticket.assignee_id == Current.user.id && @ticket.status == "Open" %>
+
+        <h2>Status Management</h2>
 
         <%= button_to "Start Working",
             update_status_ticket_path(@ticket),

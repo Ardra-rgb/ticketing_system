@@ -5,7 +5,7 @@
 
   <div class="users-header">
     <div>
-      <h1>User Management</h1>
+      <h1>User Role Management</h1>
         
       <% if notice %>
         <div class="success-message">
@@ -109,9 +109,7 @@
             </div>
             <div class="user-card-actions">
 
-                <%= link_to "Edit",
-                    edit_user_path(user),
-                    class: "user-edit-btn" %>
+                
 
                 <%= button_to "Delete",
                     user_path(user),

@@ -1,11 +1,13 @@
 
 
+
 <details class="ticket-filters">
 
   <summary>
     <span class="filter-title">
       Search and Filter Tickets
     </span>
+
     <span class="filter-subtitle">
       Find tickets using search and filters
     </span>
@@ -88,6 +90,46 @@
 </details>
 
 
+<% active_filters = {} %>
+
+<% active_filters["Search"] = params[:search] if params[:search].present? %>
+<% active_filters["Status"] = params[:status] if params[:status].present? %>
+<% active_filters["Priority"] = params[:priority] if params[:priority].present? %>
+<% active_filters["Assignment"] = params[:assignment] if params[:assignment].present? %>
+
+<% if active_filters.any? %>
+
+  <div class="active-filters">
+
+    <div class="active-filters-header">
+      <h3>Currently Applied Filters</h3>
+
+      <%= link_to "Clear All",
+          tickets_path(view: params[:view]),
+          class: "clear-filters" %>
+    </div>
+
+    <div class="filter-tags">
+
+      <% active_filters.each do |name, value| %>
+        <span class="filter-tag">
+          <strong><%= name %>:</strong>
+          <%= value %>
+        </span>
+      <% end %>
+
+    </div>
+
+    <p class="filter-count">
+      <%= active_filters.size %> filter(s) applied
+    </p>
+
+  </div>
+
+<% end %>
+
+
+
 <% if Current.user.admin? %>
 
   <h1>Ticket Dashboard</h1>
@@ -117,7 +159,7 @@
   <% end %>
 
   <%= link_to "Create New Ticket", tickets_new_path, class: "create-ticket-btn" %>
-  <%= link_to "User Management", users_path, class: "user-management-btn" %>
+ 
   <div class="ticket-container">
 
     <% @tickets.each do |ticket| %>
