@@ -170,3 +170,70 @@ textarea.ticket-input {
   color: white;
   border-color: #4f46e5;
 }
+
+
+.ticket-comments {
+  margin-top: 35px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.ticket-comments h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+.comment-form-container {
+  margin-bottom: 25px;
+}
+
+.comment-form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.comment-submit-btn {
+  margin-top: 10px;
+  padding: 10px 18px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.comment-card {
+  padding: 16px 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.comment-header span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.comment-card p {
+  margin: 0;
+  color: #374151;
+  white-space: pre-wrap;
+}
+
+.no-comments {
+  color: #6b7280;
+  font-style: italic;
+}
+

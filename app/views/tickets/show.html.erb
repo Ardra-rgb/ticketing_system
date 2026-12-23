@@ -103,6 +103,61 @@
       <% end %>
 
 
+<div class="ticket-comments">
+
+    <h2>Comments</h2>
+
+    <!-- Add Comment Form -->
+    <div class="comment-form-container">
+
+      <%= form_with model: [@ticket, Comment.new] do |form| %>
+
+        <div class="comment-form-group">
+
+          <%= form.text_area :content,
+              placeholder: "Write your comment here...",
+              rows: 4,
+              required: true %>
+
+        </div>
+
+        <%= form.submit "Add Comment", class: "comment-submit-btn" %>
+
+      <% end %>
+
+    </div>
+
+    <!-- Display Existing Comments -->
+    <div class="comments-list">
+
+      <% @ticket.comments.includes(:user).order(:created_at).each do |comment| %>
+
+        <div class="comment-card">
+
+          <div class="comment-header">
+            <strong><%= comment.user.name %></strong>
+
+            <span>
+              <%= comment.created_at.strftime("%d %b %Y, %I:%M %p") %>
+            </span>
+          </div>
+
+          <p><%= comment.content %></p>
+
+        </div>
+
+      <% end %>
+
+      <% if @ticket.comments.empty? %>
+        <p class="no-comments">No comments yet. Be the first to comment!</p>
+      <% end %>
+
+    </div>
+
+</div>
+
+
+
       <h2>Status Management</h2>
 
       <% if @ticket.assignee_id == Current.user.id && @ticket.status == "Open" %>

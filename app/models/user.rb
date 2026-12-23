@@ -2,7 +2,7 @@ class User < ApplicationRecord
   has_secure_password
   
   attribute :is_active, :boolean, default: true
-  
+  has_many :comments, dependent: :destroy
   has_many :tickets, dependent: :destroy
   has_many :assigned_tickets, class_name: "Ticket",
                                foreign_key: "assignee_id"

@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  get "comments/create"
   get "registrations/new"
   resource :session
   resources :passwords, param: :token
@@ -38,6 +39,10 @@ Rails.application.routes.draw do
       patch "profile/deactivate",
       to: "profiles#deactivate",
       as: :deactivate_profile
+
+      resources :tickets do
+        resources :comments, only: [:create]
+      end
 
       
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

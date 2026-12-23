@@ -7,6 +7,7 @@ class Ticket < ApplicationRecord
 
   validates :title, presence: true
   validates :description, presence: true
+  has_many :comments, dependent: :destroy
 
  validates :priority, inclusion: {
   in: %w[Low Medium High]
