@@ -366,6 +366,20 @@ body > .create-ticket-btns {
   overflow: hidden;
 }
 
+.ticket-filter-alert {
+  max-width: 1268px;
+  width: calc(100% - clamp(32px, 8vw, 112px));
+  margin: 20px auto -12px;
+  padding: 12px 16px;
+  border: 1px solid #fed7aa;
+  border-left: 4px solid #ea580c;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .ticket-filters summary {
   min-height: 64px;
   padding: 12px 16px;

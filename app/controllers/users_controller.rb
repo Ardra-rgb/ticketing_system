@@ -70,9 +70,12 @@ class UsersController < ApplicationController
 
     if @user.is_active?
       ActiveRecord::Base.transaction do
+        # Serialize with assignment changes before clearing tickets and disabling the account.
         @user.lock!
+        # Keep tickets the user created; only remove their assignee relationship.
         unassign_tickets
         @user.update!(is_active: false, deactivated_at: Time.current)
+        # Revoke existing browser sessions as well as preventing future logins.
         @user.sessions.destroy_all
       end
     end
@@ -103,6 +106,7 @@ class UsersController < ApplicationController
 
     ActiveRecord::Base.transaction do
       @user.lock!
+      # Detach the user from retained tickets; dependent associations remove their own records.
       unassign_tickets(except_created_by_user: true)
       @user.destroy!
     end
@@ -126,6 +130,7 @@ class UsersController < ApplicationController
     tickets.order(:id).lock.each do |ticket|
       old_assignee_name = ticket.assignee.name
       ticket.update!(assignee: nil)
+      # Attribute the assignment change to the admin, even if the account is later deleted.
       ticket.ticket_histories.create!(
         user: Current.user,
         event_type: "unassignment",

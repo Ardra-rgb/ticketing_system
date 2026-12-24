@@ -103,6 +103,23 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_nil ticket.reload.assignee_id
   end
 
+  test "assigned view warns when unassigned filter is active" do
+    admin = User.create!(
+      name: "View Admin",
+      email: "view-admin@test.com",
+      password: "password123",
+      password_confirmation: "password123",
+      role: "admin"
+    )
+
+    sign_in_as(admin)
+    get tickets_url, params: { view: "assigned", assignment: "unassigned" }
+
+    assert_response :success
+    assert_match "Since the Unassigned Tickets filter is applied, Assigned to Me won&#39;t show tickets", response.body
+    assert_match 'data-controller="ticket-filter-warning"', response.body
+  end
+
   test "admin can view tickets created by different users" do
     admin = User.create!(
       name: "Admin",

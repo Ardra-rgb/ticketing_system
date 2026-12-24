@@ -15,6 +15,10 @@
     :search, :ticket_id, :title, :description, :username, :name, :status, :priority, :assignment
   ).to_h %>
 
+<% if @filter_alert.present? %>
+  <div class="ticket-filter-alert" role="alert"><%= @filter_alert %></div>
+<% end %>
+
 <details class="ticket-filters" <%= "open" if filters_open %>>
 
   <summary>
@@ -201,7 +205,11 @@
 
       <%= link_to "Assigned to Me",
           tickets_path(ticket_filter_params.merge(view: "assigned")),
-          class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}" %>
+          class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}",
+          data: (params[:assignment] == "unassigned" ? {
+            controller: "ticket-filter-warning",
+            action: "click->ticket-filter-warning#showAssignedConflict"
+          } : {}) %>
 
     </div>
 

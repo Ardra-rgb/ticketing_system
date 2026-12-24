@@ -5,6 +5,11 @@ class TicketsController < ApplicationController
 def index
   @status_options = ["Open", "In Progress", "Resolved", "Closed", "Rejected"]
   @priority_options = ["Low", "Medium", "High"]
+  if Current.user.admin? &&
+     params[:view] == "assigned" &&
+     params[:assignment] == "unassigned"
+    @filter_alert = "Since the Unassigned Tickets filter is applied, Assigned to Me won't show tickets. Clear or change the assignment filter first."
+  end
 
   # Start with tickets the current user is authorized to view
   tickets = visible_tickets
