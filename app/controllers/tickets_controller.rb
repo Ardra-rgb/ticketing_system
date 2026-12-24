@@ -16,20 +16,60 @@ def index
     "LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id"
   )
 
-  # Search by ticket ID, creator/assignee name,
-  # creator/assignee email, and priority
-  if params[:search].present?
-    search_term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:search].strip)}%"
+  # Apply each dedicated search field independently so combined searches
+  # narrow the result set instead of broadening it.
+  ticket_id = params[:ticket_id].to_s.strip
+  if ticket_id.present?
+    if /\A\d+\z/.match?(ticket_id) && ticket_id.to_i <= 9_223_372_036_854_775_807
+      tickets = tickets.where(id: ticket_id.to_i)
+    else
+      tickets = tickets.none
+    end
+  end
 
+  {
+    title: "tickets.title",
+    description: "tickets.description"
+  }.each do |parameter, column|
+    value = params[parameter].to_s.strip
+    next if value.blank?
+
+    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(value).downcase}%"
+    tickets = tickets.where("LOWER(#{column}) LIKE ?", pattern)
+  end
+
+  username = params[:username].presence || params[:name]
+  if username.present?
+    exact_username = username.to_s.strip.downcase
     tickets = tickets.where(
-      "CAST(tickets.id AS TEXT) ILIKE :search
-       OR creators.name ILIKE :search
-       OR creators.email ILIKE :search
-       OR assignees.name ILIKE :search
-       OR assignees.email ILIKE :search
-       OR tickets.priority ILIKE :search",
-      search: search_term
+      "LOWER(creators.name) = :username
+       OR LOWER(COALESCE(assignees.name, '')) = :username",
+      username: exact_username
     )
+  end
+
+  # Keep accepting the previous combined-search query parameter for old URLs.
+  if params[:search].present?
+    search_value = params[:search].strip
+    search_term = "%#{ActiveRecord::Base.sanitize_sql_like(search_value).downcase}%"
+
+    search_conditions = [
+      "LOWER(tickets.title) LIKE :search
+       OR LOWER(tickets.description) LIKE :search
+       OR LOWER(creators.name) LIKE :search
+       OR LOWER(creators.email) LIKE :search
+       OR LOWER(COALESCE(assignees.name, '')) LIKE :search
+       OR LOWER(COALESCE(assignees.email, '')) LIKE :search
+       OR LOWER(tickets.priority) LIKE :search"
+    ]
+    search_arguments = { search: search_term }
+
+    if /\A\d+\z/.match?(search_value)
+      search_conditions.unshift("tickets.id = :ticket_id")
+      search_arguments[:ticket_id] = search_value.to_i
+    end
+
+    tickets = tickets.where(search_conditions.join(" OR "), search_arguments)
   end
 
   # Filter by status
@@ -96,7 +136,7 @@ end
   @ticket = visible_tickets.find(params[:id])
 
     if Current.user.admin?
-      @available_assignees = User.where(role: "regular")
+      @available_assignees = User.where(role: "regular", is_active: true)
     end
   end
 
@@ -124,28 +164,29 @@ def assign
     return
   end
 
-  # Check whether the administrator selected a developer
   assignee_id = params[:assignee_id].presence
-
-  # Find the selected user, if an ID was provided
-  assignee = User.find_by(id: assignee_id, role: "regular") if assignee_id
-
-  if assignee_id && assignee.nil?
-    redirect_to ticket_path(@ticket), alert: "Invalid assignee."
-    return
-  end
-
-  old_assignee = @ticket.assignee
-
-  # Prevent unnecessary history records
-  if old_assignee == assignee
-    redirect_to ticket_path(@ticket),
-                notice: "No assignment changes were made."
-    return
-  end
+  invalid_assignee = false
+  no_changes = false
+  assignee = nil
 
   begin
     ActiveRecord::Base.transaction do
+      assignee = User.lock.find_by(
+        id: assignee_id,
+        role: "regular",
+        is_active: true
+      ) if assignee_id
+
+      if assignee_id && assignee.nil?
+        invalid_assignee = true
+        next
+      end
+
+      old_assignee = @ticket.assignee
+      if old_assignee == assignee
+        no_changes = true
+        next
+      end
 
       @ticket.update!(assignee: assignee)
 
@@ -156,6 +197,17 @@ def assign
         new_value: assignee&.name || "Unassigned"
       )
 
+    end
+
+    if invalid_assignee
+      redirect_to ticket_path(@ticket), alert: "Invalid assignee."
+      return
+    end
+
+    if no_changes
+      redirect_to ticket_path(@ticket),
+                  notice: "No assignment changes were made."
+      return
     end
 
     if assignee.nil?

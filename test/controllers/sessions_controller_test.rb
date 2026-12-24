@@ -29,6 +29,17 @@ end
     assert_nil cookies[:session_id]
   end
 
+  test "create rejects deactivated accounts" do
+    @user.update!(is_active: false, deactivated_at: Time.current)
+
+    post session_path,
+         params: { email_address: @user.email_address, password: "password" }
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
+    assert_empty @user.sessions
+  end
+
   test "destroy" do
     sign_in_as(@user)
 

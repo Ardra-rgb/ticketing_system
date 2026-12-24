@@ -166,6 +166,34 @@
   color: #64748b;
 }
 
+.user-account-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.account-status-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account-status-badge.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.account-status-badge.deactivated {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .role-badge {
   padding: 6px 12px;
   border-radius: 20px;
@@ -235,6 +263,53 @@
   background: #4338ca;
 }
 
+.user-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.user-deactivate-btn,
+.user-reactivate-btn,
+.user-delete-btn {
+  flex: 1 1 120px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.user-deactivate-btn {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.user-deactivate-btn:hover {
+  background: #ffedd5;
+}
+
+.user-reactivate-btn {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.user-reactivate-btn:hover {
+  background: #bbf7d0;
+}
+
+.user-delete-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.user-delete-btn:hover {
+  background: #fecaca;
+}
+
 /* Responsive layout */
 
 @media (max-width: 768px) {
@@ -273,14 +348,7 @@
 }
 
 
-.user-card-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.user-edit-btn,
-.user-delete-btn {
+.user-edit-btn {
   flex: 1;
   padding: 10px 16px;
   border-radius: 8px;
@@ -297,18 +365,8 @@
   border: none;
 }
 
-.user-delete-btn {
-  background: #feecec;
-  color: #c62828;
-  border: none;
-}
-
 .user-edit-btn:hover {
   background: #d8e4ff;
-}
-
-.user-delete-btn:hover {
-  background: #fbdada;
 }
 .success-message {
   background-color: #e6f7ed;

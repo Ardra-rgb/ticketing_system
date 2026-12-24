@@ -1,7 +1,9 @@
 
 class UsersController < ApplicationController
   before_action :require_admin
-  before_action :set_user, only: [:show, :edit, :update, :destroy]
+  before_action :set_user, only: [
+    :show, :edit, :update, :deactivate, :reactivate, :destroy
+  ]
 
   def index
     @users = User.order(:name)
@@ -36,8 +38,8 @@ class UsersController < ApplicationController
       return
     end
 
-    if @user.admin? && new_role == "regular" &&
-       User.where(role: "admin").count == 1
+    if @user.is_active? && @user.admin? && new_role == "regular" &&
+       active_admin_count == 1
       redirect_to users_path,
                   alert: "At least one administrator must remain."
       return
@@ -54,23 +56,84 @@ class UsersController < ApplicationController
     end
   end
 
-  def destroy
+  def deactivate
     if @user.id == Current.user.id
-      redirect_to users_path, alert: "You cannot delete your own account."
+      redirect_to users_path, alert: "You cannot deactivate your own account."
       return
     end
 
-    if @user.admin? && User.where(role: "admin").count == 1
+    if @user.is_active? && @user.admin? && active_admin_count == 1
       redirect_to users_path,
-                  alert: "At least one administrator must remain."
+                  alert: "At least one active administrator must remain."
       return
     end
 
-    @user.destroy
-    redirect_to users_path, notice: "User deleted successfully."
+    if @user.is_active?
+      ActiveRecord::Base.transaction do
+        @user.lock!
+        unassign_tickets
+        @user.update!(is_active: false, deactivated_at: Time.current)
+        @user.sessions.destroy_all
+      end
+    end
+
+    redirect_to users_path, notice: "#{@user.name}'s account has been deactivated."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to users_path, alert: e.record.errors.full_messages.to_sentence
+  end
+
+  def reactivate
+    if @user.is_active?
+      redirect_to users_path, alert: "#{@user.name}'s account is already active."
+      return
+    end
+
+    @user.update!(is_active: true, deactivated_at: nil)
+    redirect_to users_path, notice: "#{@user.name}'s account has been reactivated."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to users_path, alert: e.record.errors.full_messages.to_sentence
+  end
+
+  def destroy
+    if @user.is_active?
+      redirect_to users_path,
+                  alert: "Deactivate the account before deleting it."
+      return
+    end
+
+    ActiveRecord::Base.transaction do
+      @user.lock!
+      unassign_tickets(except_created_by_user: true)
+      @user.destroy!
+    end
+
+    redirect_to users_path,
+                notice: "#{@user.name}'s account and associated records have been deleted."
+  rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid => e
+    redirect_to users_path, alert: e.message
   end
 
   private
+
+  def active_admin_count
+    User.where(role: "admin", is_active: true).count
+  end
+
+  def unassign_tickets(except_created_by_user: false)
+    tickets = @user.assigned_tickets
+    tickets = tickets.where.not(user_id: @user.id) if except_created_by_user
+
+    tickets.order(:id).lock.each do |ticket|
+      old_assignee_name = ticket.assignee.name
+      ticket.update!(assignee: nil)
+      ticket.ticket_histories.create!(
+        user: Current.user,
+        event_type: "unassignment",
+        old_value: old_assignee_name,
+        new_value: "Unassigned"
+      )
+    end
+  end
 
   def set_user
     @user = User.find(params[:id])

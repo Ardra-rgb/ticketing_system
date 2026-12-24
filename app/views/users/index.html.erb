@@ -100,6 +100,13 @@
 
         </div>
 
+        <div class="user-account-status">
+          <span>Account status</span>
+          <span class="account-status-badge <%= user.is_active? ? 'active' : 'deactivated' %>">
+            <%= user.is_active? ? "Active" : "Deactivated" %>
+          </span>
+        </div>
+
         <!-- Update Role Form -->
         <div class="user-role-form">
 
@@ -127,22 +134,38 @@
 
           <% end %>
 
-          <!-- Delete User Form (Separate Form) -->
-          <div class="user-card-actions">
-
-            <%= button_to "Delete",
-                user_path(user),
-                method: :delete,
-                class: "user-delete-btn",
-                form: {
-                  data: {
-                    turbo_confirm: "Are you sure you want to delete #{user.name}?"
-                  }
-                } %>
-
-          </div>
-
         </div>
+
+        <% unless user.id == Current.user.id %>
+          <div class="user-account-actions">
+            <% if user.is_active? %>
+              <%= button_to "Deactivate",
+                  deactivate_user_path(user),
+                  method: :patch,
+                  class: "user-deactivate-btn",
+                  form: {
+                    data: {
+                      turbo_confirm: "Deactivate #{user.name}? Their assigned tickets will become unassigned."
+                    }
+                  } %>
+            <% else %>
+              <%= button_to "Reactivate",
+                  reactivate_user_path(user),
+                  method: :patch,
+                  class: "user-reactivate-btn" %>
+
+              <%= button_to "Delete",
+                  user_path(user),
+                  method: :delete,
+                  class: "user-delete-btn",
+                  form: {
+                    data: {
+                      turbo_confirm: "Permanently delete #{user.name} and their created tickets, comments, and history? This cannot be undone."
+                    }
+                  } %>
+            <% end %>
+          </div>
+        <% end %>
 
       </div>
 

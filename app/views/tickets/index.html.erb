@@ -1,16 +1,33 @@
 
 
+<% active_filter_count = [
+    params[:search],
+    params[:ticket_id],
+    params[:title],
+    params[:description],
+    params[:username].presence || params[:name],
+    params[:status],
+    params[:priority],
+    params[:assignment]
+  ].count(&:present?) %>
+<% filters_open = active_filter_count.positive? || params[:filters_open] == "1" %>
+<% ticket_filter_params = params.permit(
+    :search, :ticket_id, :title, :description, :username, :name, :status, :priority, :assignment
+  ).to_h %>
 
-<details class="ticket-filters">
+<details class="ticket-filters" <%= "open" if filters_open %>>
 
   <summary>
-    <span class="filter-title">
-      Search and Filter Tickets
+    <span class="filter-summary-copy">
+      <span class="filter-title">Search and filter</span>
+      <span class="filter-subtitle">
+        <%= active_filter_count.zero? ? "Find tickets quickly" : "#{active_filter_count} filter#{'s' if active_filter_count != 1} applied" %>
+      </span>
     </span>
 
-    <span class="filter-subtitle">
-      Find tickets using search and filters
-    </span>
+    <% if active_filter_count.positive? %>
+      <span class="filter-active-count"><%= active_filter_count %></span>
+    <% end %>
   </summary>
 
   <div class="ticket-filter-content">
@@ -18,14 +35,45 @@
     <%= form_with url: tickets_path, method: :get, local: true do |form| %>
 
       <%= form.hidden_field :view, value: params[:view] %>
+      <%= form.hidden_field :priority, value: params[:priority] %>
 
-      <div class="filter-group">
-        <%= form.label :search, "Search Tickets" %>
+      <div class="ticket-search-grid">
+        <div class="filter-group">
+          <%= form.label :ticket_id, "Ticket ID" %>
+          <%= form.text_field :ticket_id,
+              value: params[:ticket_id],
+              placeholder: "Exact ID",
+              inputmode: "numeric",
+              class: "ticket-input",
+              autocomplete: "off" %>
+        </div>
 
-        <%= form.text_field :search,
-            value: params[:search],
-            placeholder: "Search by ID, title, name, email or priority...",
-            class: "ticket-input" %>
+        <div class="filter-group">
+          <%= form.label :title, "Title" %>
+          <%= form.text_field :title,
+              value: params[:title],
+              placeholder: "Search title",
+              class: "ticket-input",
+              autocomplete: "off" %>
+        </div>
+
+        <div class="filter-group">
+          <%= form.label :description, "Description" %>
+          <%= form.text_field :description,
+              value: params[:description],
+              placeholder: "Search description",
+              class: "ticket-input",
+              autocomplete: "off" %>
+        </div>
+
+        <div class="filter-group">
+          <%= form.label :username, "Username" %>
+          <%= form.text_field :username,
+              value: params[:username].presence || params[:name],
+              placeholder: "Enter the user's account name",
+              class: "ticket-input",
+              autocomplete: "off" %>
+        </div>
       </div>
 
       <div class="filter-row">
@@ -56,22 +104,22 @@
               class: "ticket-input" %>
         </div>
 
-      </div>
+        <div class="filter-group">
+          <%= form.label :assignment, "Assignment Status" %>
 
-      <div class="filter-group">
-        <%= form.label :assignment, "Assignment Status" %>
+          <%= form.select :assignment,
+              options_for_select(
+                [
+                  ["All Tickets", ""],
+                  ["Assigned Tickets", "assigned"],
+                  ["Unassigned Tickets", "unassigned"]
+                ],
+                params[:assignment]
+              ),
+              {},
+              class: "ticket-input" %>
+        </div>
 
-        <%= form.select :assignment,
-            options_for_select(
-              [
-                ["All Tickets", ""],
-                ["Assigned Tickets", "assigned"],
-                ["Unassigned Tickets", "unassigned"]
-              ],
-              params[:assignment]
-            ),
-            {},
-            class: "ticket-input" %>
       </div>
 
       <div class="filter-actions">
@@ -79,7 +127,7 @@
             class: "ticket-action-button" %>
 
         <%= link_to "Clear Filters",
-            tickets_path(view: params[:view]),
+            tickets_path(view: params[:view], filters_open: "1"),
             class: "back-to-tickets-button" %>
       </div>
 
@@ -92,7 +140,12 @@
 
 <% active_filters = {} %>
 
-<% active_filters["Search"] = params[:search] if params[:search].present? %>
+<% active_filters["Legacy search"] = params[:search] if params[:search].present? %>
+<% active_filters["Ticket ID"] = params[:ticket_id] if params[:ticket_id].present? %>
+<% active_filters["Title"] = params[:title] if params[:title].present? %>
+<% active_filters["Description"] = params[:description] if params[:description].present? %>
+<% username_filter = params[:username].presence || params[:name] %>
+<% active_filters["Username"] = username_filter if username_filter.present? %>
 <% active_filters["Status"] = params[:status] if params[:status].present? %>
 <% active_filters["Priority"] = params[:priority] if params[:priority].present? %>
 <% active_filters["Assignment"] = params[:assignment] if params[:assignment].present? %>
@@ -105,7 +158,7 @@
       <h3>Currently Applied Filters</h3>
 
       <%= link_to "Clear All",
-          tickets_path(view: params[:view]),
+          tickets_path(view: params[:view], filters_open: "1"),
           class: "clear-filters" %>
     </div>
 
@@ -139,37 +192,22 @@
     <div class="admin-ticket-tabs">
 
       <%= link_to "All Tickets",
-          tickets_path(priority: params[:priority],
-                       search: params[:search],
-                       status: params[:status],
-                       assignment: params[:assignment]),
+          tickets_path(ticket_filter_params.merge(view: nil)),
           class: "admin-ticket-tab #{params[:view].blank? ? 'active' : ''}" %>
 
       <%= link_to "Created by Me",
-          tickets_path(view: "created",
-                       priority: params[:priority],
-                       search: params[:search],
-                       status: params[:status],
-                       assignment: params[:assignment]),
+          tickets_path(ticket_filter_params.merge(view: "created")),
           class: "admin-ticket-tab #{params[:view] == 'created' ? 'active' : ''}" %>
 
       <%= link_to "Assigned to Me",
-          tickets_path(view: "assigned",
-                       priority: params[:priority],
-                       search: params[:search],
-                       status: params[:status],
-                       assignment: params[:assignment]),
+          tickets_path(ticket_filter_params.merge(view: "assigned")),
           class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}" %>
 
     </div>
 
     <div class="priority-quick-filters" aria-label="Filter tickets by priority">
       <%= link_to "All",
-          tickets_path(view: params[:view],
-                       priority: nil,
-                       search: params[:search],
-                       status: params[:status],
-                       assignment: params[:assignment]),
+          tickets_path(ticket_filter_params.merge(view: params[:view], priority: nil)),
           class: "priority-quick-filter priority-all #{params[:priority].blank? ? 'active' : ''}",
           aria: { pressed: params[:priority].blank? } %>
 
@@ -179,11 +217,7 @@
         <% priority_param = priority_active ? nil : priority %>
 
         <%= link_to priority,
-            tickets_path(view: params[:view],
-                         priority: priority_param,
-                         search: params[:search],
-                         status: params[:status],
-                         assignment: params[:assignment]),
+            tickets_path(ticket_filter_params.merge(view: params[:view], priority: priority_param)),
             class: "priority-quick-filter priority-#{priority_class} #{priority_active ? 'active' : ''}",
             aria: { pressed: priority_active } %>
       <% end %>
@@ -255,12 +289,11 @@
 
     <div class="priority-quick-filters" aria-label="Filter tickets by priority">
       <%= link_to "All",
-          tickets_path(priority: nil,
-                       search: params[:search],
-                       status: params[:status],
-                       assignment: params[:assignment],
-                       created_page: params[:created_page],
-                       assigned_page: params[:assigned_page]),
+          tickets_path(ticket_filter_params.merge(
+            priority: nil,
+            created_page: params[:created_page],
+            assigned_page: params[:assigned_page]
+          )),
           class: "priority-quick-filter priority-all #{params[:priority].blank? ? 'active' : ''}",
           aria: { pressed: params[:priority].blank? } %>
 
@@ -270,12 +303,11 @@
         <% priority_param = priority_active ? nil : priority %>
 
         <%= link_to priority,
-            tickets_path(priority: priority_param,
-                         search: params[:search],
-                         status: params[:status],
-                         assignment: params[:assignment],
-                         created_page: params[:created_page],
-                         assigned_page: params[:assigned_page]),
+            tickets_path(ticket_filter_params.merge(
+              priority: priority_param,
+              created_page: params[:created_page],
+              assigned_page: params[:assigned_page]
+            )),
             class: "priority-quick-filter priority-#{priority_class} #{priority_active ? 'active' : ''}",
             aria: { pressed: priority_active } %>
       <% end %>

@@ -33,7 +33,12 @@ Rails.application.routes.draw do
         :edit,
         :update,
         :destroy
-      ] 
+      ] do
+        member do
+          patch :deactivate
+          patch :reactivate
+        end
+      end
       resource :profile, only: [:show, :edit, :update]
 
       
