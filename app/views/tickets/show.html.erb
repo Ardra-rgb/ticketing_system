@@ -17,7 +17,7 @@
 
     <p>
       <strong>Priority:</strong>
-      <span class="ticket-priority">
+      <span class="ticket-priority priority-<%= @ticket.priority.to_s.downcase %>">
         <%= @ticket.priority %>
       </span>
     </p>

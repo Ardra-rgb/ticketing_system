@@ -164,7 +164,7 @@
 
     <% @tickets.each do |ticket| %>
 
-      <div class="ticket-card">
+      <div class="ticket-card priority-<%= ticket.priority.to_s.downcase %>">
 
         <h2>
           <%= link_to ticket.title, ticket_path(ticket) %>
@@ -176,7 +176,12 @@
 
         <p><strong>Description:</strong> <%= ticket.description %></p>
 
-        <p><strong>Priority:</strong> <%= ticket.priority %></p>
+        <p>
+          <strong>Priority:</strong>
+          <span class="ticket-priority-badge priority-<%= ticket.priority.to_s.downcase %>">
+            <%= ticket.priority %>
+          </span>
+        </p>
 
         <p><strong>Status:</strong> <%= ticket.status %></p>
 
@@ -214,13 +219,18 @@
 
     <% @created_tickets.each do |ticket| %>
 
-      <div class="ticket-card">
+      <div class="ticket-card priority-<%= ticket.priority.to_s.downcase %>">
 
         <h2><%= link_to ticket.title, ticket_path(ticket) %></h2>
 
         <p><strong>Ticket ID:</strong> #<%= ticket.id %></p>
         <p><strong>Description:</strong> <%= ticket.description %></p>
-        <p><strong>Priority:</strong> <%= ticket.priority %></p>
+        <p>
+          <strong>Priority:</strong>
+          <span class="ticket-priority-badge priority-<%= ticket.priority.to_s.downcase %>">
+            <%= ticket.priority %>
+          </span>
+        </p>
         <p><strong>Status:</strong> <%= ticket.status %></p>
         <p><strong>Assigned to:</strong> <%= ticket.assignee&.name || "Not assigned" %></p>
 
@@ -240,14 +250,19 @@
 
     <% @assigned_tickets.each do |ticket| %>
 
-      <div class="ticket-card">
+      <div class="ticket-card priority-<%= ticket.priority.to_s.downcase %>">
 
         <h2><%= link_to ticket.title, ticket_path(ticket) %></h2>
 
         <p><strong>Ticket ID:</strong> #<%= ticket.id %></p>
         <p><strong>Created by:</strong> <%= ticket.user.name %></p>
         <p><strong>Description:</strong> <%= ticket.description %></p>
-        <p><strong>Priority:</strong> <%= ticket.priority %></p>
+        <p>
+          <strong>Priority:</strong>
+          <span class="ticket-priority-badge priority-<%= ticket.priority.to_s.downcase %>">
+            <%= ticket.priority %>
+          </span>
+        </p>
         <p><strong>Status:</strong> <%= ticket.status %></p>
 
       </div>

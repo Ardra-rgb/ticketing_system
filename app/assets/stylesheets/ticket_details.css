@@ -51,6 +51,24 @@
   font-weight: 700;
 }
 
+.ticket-priority.priority-high {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.ticket-priority.priority-medium {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.ticket-priority.priority-low {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
 /* Forms */
 
 .form-group {
