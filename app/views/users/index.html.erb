@@ -3,33 +3,42 @@
 
 <div class="users-page">
 
+  <!-- Page Header -->
   <div class="users-header">
+
     <div>
       <h1>User Role Management</h1>
-        
+
       <% if notice %>
         <div class="success-message">
-            <%= notice %>
+          <%= notice %>
         </div>
-        <% end %>
+      <% end %>
 
-        <% if alert %>
+      <% if alert %>
         <div class="error-message">
-            <%= alert %>
+          <%= alert %>
         </div>
-        <% end %>
+      <% end %>
 
       <p>Manage registered users and their access permissions.</p>
     </div>
 
     <div class="users-header-actions">
-  <%= link_to "+ Create User", new_user_path, class: "user-update-btn" %>
+      <%= link_to "+ Create User",
+          new_user_path,
+          class: "user-update-btn" %>
 
-  <%= link_to "Back to Tickets", tickets_path, class: "users-back-btn" %>
-</div>
+      <%= link_to "Back to Tickets",
+          tickets_path,
+          class: "users-back-btn" %>
+    </div>
+
   </div>
 
+  <!-- User Summary -->
   <div class="users-summary">
+
     <div class="users-summary-card">
       <span>Total Users</span>
       <h2><%= @users.count %></h2>
@@ -44,19 +53,23 @@
       <span>Regular Users</span>
       <h2><%= @users.count { |user| !user.admin? } %></h2>
     </div>
+
   </div>
 
+  <!-- Registered Users Heading -->
   <div class="users-section-heading">
     <h2>Registered Users</h2>
     <span><%= @users.count %> users</span>
   </div>
 
+  <!-- Users Grid -->
   <div class="users-grid">
 
     <% @users.each do |user| %>
 
       <div class="user-card">
 
+        <!-- User Information -->
         <div class="user-card-header">
 
           <div class="user-avatar">
@@ -70,6 +83,7 @@
 
         </div>
 
+        <!-- Current Role -->
         <div class="user-role-display">
 
           <span>Current Role</span>
@@ -86,6 +100,7 @@
 
         </div>
 
+        <!-- Update Role Form -->
         <div class="user-role-form">
 
           <%= form_with model: user, method: :patch do |form| %>
@@ -96,8 +111,10 @@
 
               <%= form.select :role,
                   options_for_select(
-                    [["Regular User", "regular"],
-                     ["Administrator", "admin"]],
+                    [
+                      ["Regular User", "regular"],
+                      ["Administrator", "admin"]
+                    ],
                     user.role
                   ),
                   {},
@@ -107,23 +124,23 @@
                   class: "user-update-btn" %>
 
             </div>
-            <div class="user-card-actions">
-
-                
-
-                <%= button_to "Delete",
-                    user_path(user),
-                    method: :delete,
-                    class: "user-delete-btn",
-                    form: {
-                        data: {
-                        turbo_confirm: "Are you sure you want to delete #{user.name}?"
-                        }
-                    } %>
-
-                </div>
 
           <% end %>
+
+          <!-- Delete User Form (Separate Form) -->
+          <div class="user-card-actions">
+
+            <%= button_to "Delete",
+                user_path(user),
+                method: :delete,
+                class: "user-delete-btn",
+                form: {
+                  data: {
+                    turbo_confirm: "Are you sure you want to delete #{user.name}?"
+                  }
+                } %>
+
+          </div>
 
         </div>
 
