@@ -134,19 +134,60 @@
 
   <h1>Ticket Dashboard</h1>
 
-  <div class="admin-ticket-tabs">
+  <div class="ticket-view-toolbar">
 
-    <%= link_to "All Tickets",
-        tickets_path,
-        class: "admin-ticket-tab #{params[:view].blank? ? 'active' : ''}" %>
+    <div class="admin-ticket-tabs">
 
-    <%= link_to "Created by Me",
-        tickets_path(view: "created"),
-        class: "admin-ticket-tab #{params[:view] == 'created' ? 'active' : ''}" %>
+      <%= link_to "All Tickets",
+          tickets_path(priority: params[:priority],
+                       search: params[:search],
+                       status: params[:status],
+                       assignment: params[:assignment]),
+          class: "admin-ticket-tab #{params[:view].blank? ? 'active' : ''}" %>
 
-    <%= link_to "Assigned to Me",
-        tickets_path(view: "assigned"),
-        class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}" %>
+      <%= link_to "Created by Me",
+          tickets_path(view: "created",
+                       priority: params[:priority],
+                       search: params[:search],
+                       status: params[:status],
+                       assignment: params[:assignment]),
+          class: "admin-ticket-tab #{params[:view] == 'created' ? 'active' : ''}" %>
+
+      <%= link_to "Assigned to Me",
+          tickets_path(view: "assigned",
+                       priority: params[:priority],
+                       search: params[:search],
+                       status: params[:status],
+                       assignment: params[:assignment]),
+          class: "admin-ticket-tab #{params[:view] == 'assigned' ? 'active' : ''}" %>
+
+    </div>
+
+    <div class="priority-quick-filters" aria-label="Filter tickets by priority">
+      <%= link_to "All",
+          tickets_path(view: params[:view],
+                       priority: nil,
+                       search: params[:search],
+                       status: params[:status],
+                       assignment: params[:assignment]),
+          class: "priority-quick-filter priority-all #{params[:priority].blank? ? 'active' : ''}",
+          aria: { pressed: params[:priority].blank? } %>
+
+      <% @priority_options.each do |priority| %>
+        <% priority_class = priority.downcase %>
+        <% priority_active = params[:priority] == priority %>
+        <% priority_param = priority_active ? nil : priority %>
+
+        <%= link_to priority,
+            tickets_path(view: params[:view],
+                         priority: priority_param,
+                         search: params[:search],
+                         status: params[:status],
+                         assignment: params[:assignment]),
+            class: "priority-quick-filter priority-#{priority_class} #{priority_active ? 'active' : ''}",
+            aria: { pressed: priority_active } %>
+      <% end %>
+    </div>
 
   </div>
 
@@ -209,7 +250,37 @@
 
 <% else %>
 
-  <h1>My Tickets</h1>
+  <div class="ticket-view-toolbar user-ticket-view-toolbar">
+    <h1>My Tickets</h1>
+
+    <div class="priority-quick-filters" aria-label="Filter tickets by priority">
+      <%= link_to "All",
+          tickets_path(priority: nil,
+                       search: params[:search],
+                       status: params[:status],
+                       assignment: params[:assignment],
+                       created_page: params[:created_page],
+                       assigned_page: params[:assigned_page]),
+          class: "priority-quick-filter priority-all #{params[:priority].blank? ? 'active' : ''}",
+          aria: { pressed: params[:priority].blank? } %>
+
+      <% @priority_options.each do |priority| %>
+        <% priority_class = priority.downcase %>
+        <% priority_active = params[:priority] == priority %>
+        <% priority_param = priority_active ? nil : priority %>
+
+        <%= link_to priority,
+            tickets_path(priority: priority_param,
+                         search: params[:search],
+                         status: params[:status],
+                         assignment: params[:assignment],
+                         created_page: params[:created_page],
+                         assigned_page: params[:assigned_page]),
+            class: "priority-quick-filter priority-#{priority_class} #{priority_active ? 'active' : ''}",
+            aria: { pressed: priority_active } %>
+      <% end %>
+    </div>
+  </div>
 
   <%= link_to "Create New Ticket", tickets_new_path, class: "create-ticket-btns" %>
 
