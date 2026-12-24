@@ -2,18 +2,19 @@
 /* New Ticket Page */
 
 .new-ticket-page {
-  background-color: #f4f6fa;
+  background-color: transparent;
   min-height: 100vh;
-  padding: 50px 20px;
+  padding: 48px 20px;
 }
 
 .ticket-form-container {
-  max-width: 600px;
+  max-width: 620px;
   margin: 0 auto;
   background-color: #ffffff;
   padding: 35px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }
 
 /* Page Header */

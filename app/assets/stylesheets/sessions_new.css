@@ -2,7 +2,9 @@
 /* Common Authentication Pages */
 
 .auth-page {
-  background-color: #f4f6fa;
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 30%),
+    #f5f7fb;
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -16,8 +18,9 @@
   max-width: 420px;
   background-color: #ffffff;
   padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
   box-sizing: border-box;
 }
 
