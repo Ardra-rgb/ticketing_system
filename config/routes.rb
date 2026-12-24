@@ -36,9 +36,7 @@ Rails.application.routes.draw do
       ] 
       resource :profile, only: [:show, :edit, :update]
 
-      patch "profile/deactivate",
-      to: "profiles#deactivate",
-      as: :deactivate_profile
+      
 
       resources :tickets do
         resources :comments, only: [:create]
