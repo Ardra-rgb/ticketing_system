@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Ticketing System" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Ticketing System">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+ 
+<body>
+
+  <% if authenticated? %>
+    
+      <nav class="main-navbar">
+
+        <div class="navbar-brand">
+
+          <div>Ticketing System</div>
+
+          <%= link_to profile_path, class: "navbar-profile-picture-link" do %>
+
+            <div class="navbar-profile-placeholder">
+              <%= Current.user.name.first.upcase %>
+            </div>
+
+            <span class="navbar-profile-name">
+              <%= Current.user.name %>
+            </span>
+
+          <% end %>
+
+        </div>
+
+        <div class="navbar-links">
+
+          <%= link_to "Tickets", tickets_path %>
+
+          <% if Current.user&.admin? %>
+            <%= link_to "User Management", users_path %>
+          <% end %>
+
+          <%= link_to "Edit Profile",
+              profile_path,
+              class: "navbar-edit-profile-btn" %>
+
+          <%= button_to "Logout",
+              session_path,
+              method: :delete,
+              class: "navbar-logout-btn" %>
+
+        </div>
+
+      </nav>
+
+  <% end %>
+
+  <%= yield %>
+
+</body>
+
+</html>

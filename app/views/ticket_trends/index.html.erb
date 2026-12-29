@@ -1,0 +1,62 @@
+<% content_for :head do %>
+  <%= stylesheet_link_tag "ticket_trends", "data-turbo-track": "reload" %>
+<% end %>
+
+<main class="ticket-trends-page">
+  <header class="trends-header">
+    <div>
+      <h1>Ticket Trends</h1>
+      <p>Overall ticket activity and current status across the system.</p>
+    </div>
+
+    <%= form_with url: ticket_trends_path, method: :get, local: true, class: "trends-range-form" do |form| %>
+      <%= form.label :range, "Date range" %>
+      <%= form.select :range,
+          options_for_select(@range_options.map { |key, label| [label, key] }, @trends.range_key),
+          {},
+          onchange: "this.form.requestSubmit()" %>
+    <% end %>
+  </header>
+
+  <% unless @has_tickets %>
+    <p class="trends-empty-state">No ticket data is available yet.</p>
+  <% else %>
+    <section class="trends-panel">
+      <h2>Ticket activity</h2>
+      <p class="trends-description">Tickets created, resolved, and closed during <%= @trends.range_label.downcase %>.</p>
+      <%= ticket_trends_line_chart(@activity_series, @buckets, label: "Ticket activity trends") %>
+      <div class="trends-legend" aria-label="Ticket activity series">
+        <% @activity_series.each do |line| %>
+          <span><i style="background-color: <%= line[:color] %>"></i><%= line[:label] %></span>
+        <% end %>
+      </div>
+      <%= render "series_table", series: @activity_series %>
+    </section>
+
+    <section class="trends-panel">
+      <h2>Assignment activity</h2>
+      <p class="trends-description">Assignment and unassignment changes recorded during <%= @trends.range_label.downcase %>.</p>
+      <%= ticket_trends_line_chart(@assignment_series, @buckets, label: "Ticket assignment trends") %>
+      <div class="trends-legend" aria-label="Ticket assignment series">
+        <% @assignment_series.each do |line| %>
+          <span><i style="background-color: <%= line[:color] %>"></i><%= line[:label] %></span>
+        <% end %>
+      </div>
+      <%= render "series_table", series: @assignment_series %>
+    </section>
+
+    <section class="trends-panel">
+      <h2>Current status distribution</h2>
+      <p class="trends-description">Current counts are a snapshot and do not change with the selected date range.</p>
+      <div class="trends-status-grid">
+        <% @status_distribution.each do |status| %>
+          <article class="trends-status-card">
+            <span class="trends-status-dot" style="background-color: <%= status[:color] %>"></span>
+            <span><%= status[:label] %></span>
+            <strong><%= status[:value] %></strong>
+          </article>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</main>

@@ -51,6 +51,8 @@
         <div class="navbar-links">
 
           <%= link_to "Tickets", tickets_path %>
+          <%# Overall trends are shared with regular users and administrators. %>
+          <%= link_to "Ticket Trends", ticket_trends_path %>
 
           <% if Current.user&.admin? %>
             <%= link_to "User Management", users_path %>

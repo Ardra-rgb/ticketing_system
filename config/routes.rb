@@ -5,6 +5,8 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
       get "tickets", to: "tickets#index"
+      # Overall ticket activity is available to every signed-in user.
+      get "ticket_trends", to: "ticket_trends#index", as: :ticket_trends
       get "tickets/new", to: "tickets#new"
       post "tickets", to: "tickets#create"
       get "tickets/:id", to: "tickets#show", as: :ticket
