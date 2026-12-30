@@ -32,7 +32,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Open", ticket.status
   end
 
-  test "regular user cannot view another user's ticket" do
+  test "regular users can see all tickets in the dashboard and open their details" do
     anu = User.create!(
       name: "Anu",
       email: "anu@test.com",
@@ -47,12 +47,65 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
       priority: "High",
       status: "Open"
     )
+    created_ticket = @alice.tickets.create!(
+      title: "Alice created ticket",
+      description: "Created by Alice",
+      priority: "Low",
+      status: "Open"
+    )
+    assigned_ticket = anu.tickets.create!(
+      title: "Assigned to Alice ticket",
+      description: "Assigned to Alice",
+      priority: "Medium",
+      status: "Open",
+      assignee: @alice
+    )
 
     sign_in_as(@alice)
 
+    get tickets_url
+
+    assert_response :success
+    assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(1)", text: "All Tickets"
+    assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(2)", text: "Created by Me"
+    assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(3)", text: "Assigned to Me"
+    assert_select ".user-ticket-tabs .admin-ticket-tab.active", text: "All Tickets"
+    assert_match anu_ticket.title, response.body
+    assert_match created_ticket.title, response.body
+    assert_match assigned_ticket.title, response.body
+
     get ticket_url(anu_ticket)
 
-    assert_response :not_found
+    assert_response :success
+    assert_match anu_ticket.title, response.body
+
+    patch update_status_ticket_path(anu_ticket), params: {
+      ticket: { status: "In Progress" }
+    }
+
+    assert_redirected_to ticket_path(anu_ticket)
+    assert_equal "Open", anu_ticket.reload.status
+
+    get tickets_url, params: { view: "created" }
+
+    assert_response :success
+    assert_match created_ticket.title, response.body
+    assert_no_match assigned_ticket.title, response.body
+    assert_no_match anu_ticket.title, response.body
+
+    get tickets_url, params: { view: "assigned" }
+
+    assert_response :success
+    assert_match assigned_ticket.title, response.body
+    assert_no_match created_ticket.title, response.body
+    assert_no_match anu_ticket.title, response.body
+
+    get tickets_url, params: { view: "all" }
+
+    assert_response :success
+    assert_match anu_ticket.title, response.body
+    assert_match created_ticket.title, response.body
+    assert_match assigned_ticket.title, response.body
   end
 
 
@@ -302,7 +355,22 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get tickets_url, params: { filters_open: "1" }
 
     assert_response :success
-    assert_match '<details class="ticket-filters" open>', response.body
+    assert_select "details.ticket-filters[open]"
     assert_match "Clear Filters", response.body
+  end
+
+  test "priority quick actions do not open the filter panel automatically" do
+    sign_in_as(@alice)
+
+    get tickets_url, params: { priority: "Low" }
+
+    assert_response :success
+    assert_select "details.ticket-filters:not([open])"
+    assert_select ".priority-quick-filter[data-controller='ticket-filter-panel']"
+
+    get tickets_url, params: { priority: "Low", filters_open: "1" }
+
+    assert_response :success
+    assert_select "details.ticket-filters[open]"
   end
 end

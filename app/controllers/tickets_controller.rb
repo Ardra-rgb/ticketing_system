@@ -11,7 +11,7 @@ def index
     @filter_alert = "Since the Unassigned Tickets filter is applied, Assigned to Me won't show tickets. Clear or change the assignment filter first."
   end
 
-  # Start with tickets the current user is authorized to view
+  # Browsing is shared across roles; update/assignment actions still enforce their own permissions.
   tickets = visible_tickets
 
   # Join users twice: once for creator and once for assignee
@@ -123,15 +123,10 @@ def index
 
   else
 
-    @created_tickets = tickets
-      .where(user_id: Current.user.id)
-      .page(params[:created_page])
-      .per(10)
-
-    @assigned_tickets = tickets
-      .where(assignee_id: Current.user.id)
-      .page(params[:assigned_page])
-      .per(10)
+    @user_view = %w[created assigned].include?(params[:view]) ? params[:view] : "all"
+    tickets = tickets.where(user_id: Current.user.id) if @user_view == "created"
+    tickets = tickets.where(assignee_id: Current.user.id) if @user_view == "assigned"
+    @tickets = tickets.page(params[:page]).per(10)
 
   end
 end
@@ -309,12 +304,7 @@ end
   private
 
 def visible_tickets
-  if Current.user.admin?
-    Ticket.all
-  else
-    Ticket.where(user_id: Current.user.id)
-          .or(Ticket.where(assignee_id: Current.user.id))
-  end
+  Ticket.all
 end
 
 def ticket_params
