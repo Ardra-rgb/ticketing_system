@@ -186,6 +186,34 @@ textarea {
   background: var(--danger-soft);
 }
 
+.page-back-control {
+  max-width: 1268px;
+  width: calc(100% - clamp(32px, 8vw, 112px));
+  margin: 12px auto 0;
+}
+
+.page-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.page-back-button:hover {
+  background: var(--primary-soft);
+  border-color: #c7d2fe;
+}
+
 .ticket-container,
 .ticket-details-page,
 .new-ticket-page,

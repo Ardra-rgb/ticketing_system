@@ -73,6 +73,20 @@
 
   <% end %>
 
+  <% unless controller_name == "tickets" && action_name == "index" %>
+    <div class="page-back-control">
+      <button type="button"
+              class="page-back-button"
+              data-controller="page-back"
+              data-action="click->page-back#go"
+              data-page-back-fallback-url-value="<%= root_path %>"
+              aria-label="Go back to the previous page"
+              title="Go back">
+        ←
+      </button>
+    </div>
+  <% end %>
+
   <%= yield %>
 
 </body>

@@ -66,6 +66,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get tickets_url
 
     assert_response :success
+    assert_select ".page-back-control", count: 0
     assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(1)", text: "All Tickets"
     assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(2)", text: "Created by Me"
     assert_select ".user-ticket-tabs .admin-ticket-tab:nth-child(3)", text: "Assigned to Me"
@@ -77,6 +78,8 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get ticket_url(anu_ticket)
 
     assert_response :success
+    assert_select ".page-back-button[data-controller='page-back'][aria-label='Go back to the previous page']",
+                  text: "←"
     assert_match anu_ticket.title, response.body
 
     patch update_status_ticket_path(anu_ticket), params: {
