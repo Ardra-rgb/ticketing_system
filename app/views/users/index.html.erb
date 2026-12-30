@@ -107,6 +107,11 @@
           </span>
         </div>
 
+        <%# Every account, including administrators and deactivated users, has its own performance view. %>
+        <%= link_to "User Performance",
+            performance_user_path(user),
+            class: "user-performance-link" %>
+
         <!-- Update Role Form -->
         <div class="user-role-form">
 
@@ -153,17 +158,17 @@
                   reactivate_user_path(user),
                   method: :patch,
                   class: "user-reactivate-btn" %>
-
-              <%= button_to "Delete",
-                  user_path(user),
-                  method: :delete,
-                  class: "user-delete-btn",
-                  form: {
-                    data: {
-                      turbo_confirm: "Permanently delete #{user.name} and their created tickets, comments, and history? This cannot be undone."
-                    }
-                  } %>
             <% end %>
+
+            <%= button_to "Delete",
+                user_path(user),
+                method: :delete,
+                class: "user-delete-btn",
+                form: {
+                  data: {
+                    turbo_confirm: "Permanently delete #{user.name}'s account? Their tickets, comments, and history will be retained with the author shown as Deleted user."
+                  }
+                } %>
           </div>
         <% end %>
 

@@ -1,6 +1,6 @@
 
 class Ticket < ApplicationRecord
-  belongs_to :user
+  belongs_to :user, optional: true
   belongs_to :assignee, class_name: "User", optional: true
 
   has_many :ticket_histories, dependent: :destroy

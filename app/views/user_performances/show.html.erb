@@ -1,0 +1,94 @@
+<% content_for :head do %>
+  <%= stylesheet_link_tag "user_performance", "data-turbo-track": "reload" %>
+<% end %>
+
+<main class="user-performance-page">
+  <header class="performance-header">
+    <div>
+      <h1><%= @user.name %>'s Performance</h1>
+      <p><%= @user.admin? ? "Administrator" : "Regular User" %> · <%= @user.email %></p>
+    </div>
+
+    <%= form_with url: performance_user_path(@user), method: :get, local: true,
+                  class: "performance-range-form" do |form| %>
+      <%= form.label :range, "Date range" %>
+      <%= form.select :range,
+          options_for_select(@range_options.map { |key, label| [label, key] }, @performance.trends.range_key),
+          {},
+          onchange: "this.form.requestSubmit()" %>
+    <% end %>
+  </header>
+
+  <p class="performance-range-note">
+    Resolution and closure metrics use the selected period.
+    Current assignment and status values show the latest ticket state.
+  </p>
+
+  <section class="performance-metrics" aria-label="Performance metrics">
+    <article class="performance-metric" data-metric="currently-assigned">
+      <span>Currently assigned</span>
+      <strong><%= @performance.currently_assigned_count %></strong>
+      <small>Current snapshot</small>
+    </article>
+    <article class="performance-metric" data-metric="resolved">
+      <span>Resolved</span>
+      <strong><%= @performance.resolved_count %></strong>
+      <small><%= @performance.trends.range_label %></small>
+    </article>
+    <article class="performance-metric" data-metric="closed">
+      <span>Closed</span>
+      <strong><%= @performance.closed_count %></strong>
+      <small><%= @performance.trends.range_label %></small>
+    </article>
+    <article class="performance-metric" data-metric="average-resolution-time">
+      <span>Average resolution time</span>
+      <strong><%= performance_duration(@performance.average_resolution_seconds) %></strong>
+      <small><%= @performance.trends.range_label %></small>
+    </article>
+  </section>
+
+  <section class="performance-panel">
+    <h2>Current ticket status distribution</h2>
+    <p>Click a status to see its currently assigned tickets. Counts are shown exactly.</p>
+
+    <div class="performance-status-chart">
+      <div class="performance-donut-wrap">
+        <%= performance_status_donut(@status_distribution) %>
+      </div>
+
+      <%# Keep exact counts and status drill-down links available alongside the visual chart. %>
+      <div class="performance-status-legend">
+      <% @status_distribution.each do |status| %>
+        <% selected = @detail_status == status[:label] %>
+        <%= link_to performance_user_path(@user, range: @performance.trends.range_key,
+                                           status: selected ? nil : status[:label]),
+                    class: "performance-status-row #{'selected' if selected}",
+                    aria: { label: "#{status[:label]}: #{status[:value]} tickets" } do %>
+          <span class="performance-status-swatch"
+                style="background-color: <%= status[:color] %>"></span>
+          <span class="performance-status-label"><%= status[:label] %></span>
+          <strong class="performance-status-count"><%= status[:value] %></strong>
+        <% end %>
+      <% end %>
+      </div>
+    </div>
+  </section>
+
+  <% if @detail_status %>
+    <section class="performance-panel performance-ticket-results">
+      <h2><%= @detail_status %> tickets assigned to <%= @user.name %></h2>
+      <% if @detail_tickets.any? %>
+        <ul>
+          <% @detail_tickets.each do |ticket| %>
+            <li>
+              <span>#<%= ticket.id %></span>
+              <%= link_to ticket.title, ticket_path(ticket) %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>No currently assigned tickets have this status.</p>
+      <% end %>
+    </section>
+  <% end %>
+</main>

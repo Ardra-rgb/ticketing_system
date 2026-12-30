@@ -1,0 +1,238 @@
+.user-performance-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 1180px;
+  margin: 32px auto;
+  padding: 0 24px 48px;
+}
+
+.performance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.performance-header p,
+.performance-range-note,
+.performance-panel > p {
+  color: #64748b;
+}
+
+.performance-range-form {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  font-weight: 700;
+}
+
+.performance-range-form select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #172033;
+  font: inherit;
+}
+
+.performance-range-note {
+  margin: 12px 0 20px;
+  font-size: 14px;
+}
+
+.performance-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+}
+
+.performance-metric,
+.performance-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.performance-metric {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+}
+
+.performance-metric span {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.performance-metric strong {
+  color: #172033;
+  font-size: clamp(22px, 3vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.performance-metric small {
+  color: #64748b;
+}
+
+.performance-panel {
+  min-width: 0;
+  margin-top: 20px;
+  padding: 22px;
+}
+
+.performance-panel h2 {
+  margin-bottom: 6px;
+}
+
+.performance-status-chart {
+  display: grid;
+  /* Reserve a compact plot column so the clickable legend and counts stay visible. */
+  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  margin-top: 18px;
+}
+
+.performance-donut-wrap {
+  width: min(100%, 180px);
+  justify-self: center;
+}
+
+.performance-status-donut {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* Start the first status slice at twelve o'clock. */
+  transform: rotate(-90deg);
+}
+
+.performance-donut-segment {
+  stroke-linecap: butt;
+}
+
+.performance-donut-total,
+.performance-donut-caption {
+  fill: #172033;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  transform: rotate(90deg);
+  transform-origin: 100px 100px;
+}
+
+.performance-donut-total {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.performance-donut-caption {
+  fill: #64748b;
+  font-size: 12px;
+}
+
+.performance-status-legend {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.performance-status-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #334155;
+  text-decoration: none;
+}
+
+.performance-status-row:hover,
+.performance-status-row.selected {
+  background: #f1f5f9;
+}
+
+.performance-status-label {
+  font-weight: 700;
+}
+
+.performance-status-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.performance-status-row strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.performance-ticket-results ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.performance-ticket-results li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.performance-ticket-results li span {
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.user-performance-link {
+  display: inline-flex;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.user-performance-link:hover {
+  background: #e0e7ff;
+}
+
+@media (max-width: 640px) {
+  .user-performance-page {
+    margin-top: 20px;
+    padding-inline: 16px;
+  }
+
+  .performance-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .performance-range-form {
+    min-width: 0;
+  }
+
+  .performance-panel {
+    padding: 16px;
+  }
+
+  .performance-status-chart {
+    /* Stack the chart above its legend on narrow screens. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .performance-donut-wrap {
+    width: min(100%, 150px);
+  }
+}

@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_083520) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_050000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "comments", force: :cascade do |t|
     t.bigint "ticket_id", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.text "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -35,7 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_083520) do
 
   create_table "ticket_histories", force: :cascade do |t|
     t.bigint "ticket_id", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.string "event_type"
     t.string "old_value"
     t.string "new_value"
@@ -49,7 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_083520) do
     t.string "title"
     t.text "description"
     t.string "status"
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "priority", default: "Low"
@@ -71,10 +71,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_083520) do
   end
 
   add_foreign_key "comments", "tickets"
-  add_foreign_key "comments", "users"
+  add_foreign_key "comments", "users", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "ticket_histories", "tickets"
-  add_foreign_key "ticket_histories", "users"
-  add_foreign_key "tickets", "users"
-  add_foreign_key "tickets", "users", column: "assignee_id"
+  add_foreign_key "ticket_histories", "users", on_delete: :nullify
+  add_foreign_key "tickets", "users", column: "assignee_id", on_delete: :nullify
+  add_foreign_key "tickets", "users", on_delete: :nullify
 end

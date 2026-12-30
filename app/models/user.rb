@@ -2,16 +2,17 @@ class User < ApplicationRecord
   has_secure_password
   
   attribute :is_active, :boolean, default: true
-  has_many :comments, dependent: :destroy
-  has_many :tickets, dependent: :destroy
+  has_many :comments, dependent: :nullify
+  has_many :tickets, dependent: :nullify
   has_many :assigned_tickets, class_name: "Ticket",
-                               foreign_key: "assignee_id"
+                               foreign_key: "assignee_id",
+                               dependent: :nullify
 
   has_many :sessions, dependent: :destroy
 
   alias_attribute :email_address, :email
 
-  has_many :ticket_histories, dependent: :destroy
+  has_many :ticket_histories, dependent: :nullify
 
   validates :role, inclusion: { in: %w[admin regular] }
 

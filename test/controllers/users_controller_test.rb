@@ -58,12 +58,19 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_nil @user.deactivated_at
   end
 
-  test "admin can delete only a deactivated account and its records" do
+  test "admin can delete an active user while retaining their business records" do
     created_ticket = @user.tickets.create!(
-      title: "Delete with user",
-      description: "This ticket belongs to the deleted user",
+      title: "Retain ticket after account deletion",
+      description: "Keep ticket and history after deleting its creator",
       priority: "Low",
       status: "Open"
+    )
+    comment = created_ticket.comments.create!(user: @user, content: "Retained comment")
+    history = created_ticket.ticket_histories.create!(
+      user: @user,
+      event_type: "status",
+      old_value: "Open",
+      new_value: "In Progress"
     )
     other_ticket = @admin.tickets.create!(
       title: "Keep other user's ticket",
@@ -72,22 +79,47 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       status: "Open",
       assignee: @user
     )
-    other_ticket.comments.create!(user: @user, content: "User comment")
+    session = @user.sessions.create!
 
     sign_in_as(@admin)
 
     delete user_path(@user)
-    assert_redirected_to users_path
-    assert User.exists?(@user.id)
-
-    patch deactivate_user_path(@user)
-    delete user_path(@user)
 
     assert_redirected_to users_path
     assert_not User.exists?(@user.id)
-    assert_not Ticket.exists?(created_ticket.id)
+    assert Ticket.exists?(created_ticket.id)
+    assert_nil created_ticket.reload.user_id
+    assert Comment.exists?(comment.id)
+    assert_nil comment.reload.user_id
+    assert TicketHistory.exists?(history.id)
+    assert_nil history.reload.user_id
     assert_nil other_ticket.reload.assignee_id
-    assert_not Comment.exists?(user_id: @user.id)
+    assert_not Session.exists?(session.id)
+    assert_equal @admin.id, other_ticket.ticket_histories.last.user_id
+
+    get ticket_path(created_ticket)
+
+    assert_response :success
+    assert_operator response.body.scan("Deleted user").size, :>=, 3
+  end
+
+  test "active accounts show deactivate and delete actions together" do
+    sign_in_as(@admin)
+
+    get users_path
+
+    assert_response :success
+    assert_select "form[action='#{deactivate_user_path(@user)}'] button", text: "Deactivate"
+    assert_select "form[action='#{user_path(@user)}'] button", text: "Delete"
+  end
+
+  test "admin cannot delete their own account" do
+    sign_in_as(@admin)
+
+    delete user_path(@admin)
+
+    assert_redirected_to users_path
+    assert User.exists?(@admin.id)
   end
 
   test "non-admin cannot deactivate an account" do

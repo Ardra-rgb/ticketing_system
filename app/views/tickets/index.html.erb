@@ -255,7 +255,7 @@
 
         <p><strong>Ticket ID:</strong> #<%= ticket.id %></p>
 
-        <p><strong>Created by:</strong> <%= ticket.user.name %></p>
+        <p><strong>Created by:</strong> <%= ticket.user&.name || "Deleted user" %></p>
 
         <p><strong>Description:</strong> <%= ticket.description %></p>
 
@@ -366,7 +366,7 @@
         <h2><%= link_to ticket.title, ticket_path(ticket) %></h2>
 
         <p><strong>Ticket ID:</strong> #<%= ticket.id %></p>
-        <p><strong>Created by:</strong> <%= ticket.user.name %></p>
+        <p><strong>Created by:</strong> <%= ticket.user&.name || "Deleted user" %></p>
         <p><strong>Description:</strong> <%= ticket.description %></p>
         <p>
           <strong>Priority:</strong>

@@ -37,6 +37,7 @@ Rails.application.routes.draw do
         :destroy
       ] do
         member do
+          get :performance, to: "user_performances#show"
           patch :deactivate
           patch :reactivate
         end

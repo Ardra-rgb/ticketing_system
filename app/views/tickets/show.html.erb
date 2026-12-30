@@ -29,7 +29,7 @@
       </span>
     </p>
 
-    <p><strong>Created by:</strong> <%= @ticket.user.name %></p>
+    <p><strong>Created by:</strong> <%= @ticket.user&.name || "Deleted user" %></p>
 
     <p>
       <strong>Assigned to:</strong>
@@ -135,7 +135,7 @@
         <div class="comment-card">
 
           <div class="comment-header">
-            <strong><%= comment.user.name %></strong>
+            <strong><%= comment.user&.name || "Deleted user" %></strong>
 
             <span>
               <%= comment.created_at.strftime("%d %b %Y, %I:%M %p") %>
@@ -238,7 +238,7 @@
 
           <p>
             <strong>Performed by:</strong>
-            <%= history.user.name %>
+            <%= history.user&.name || "Deleted user" %>
           </p>
 
           <p>

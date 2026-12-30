@@ -98,21 +98,27 @@ class UsersController < ApplicationController
   end
 
   def destroy
-    if @user.is_active?
+    if @user.id == Current.user.id
       redirect_to users_path,
-                  alert: "Deactivate the account before deleting it."
+                  alert: "You cannot delete your own account."
+      return
+    end
+
+    if @user.is_active? && @user.admin? && active_admin_count == 1
+      redirect_to users_path,
+                  alert: "At least one active administrator must remain."
       return
     end
 
     ActiveRecord::Base.transaction do
       @user.lock!
-      # Detach the user from retained tickets; dependent associations remove their own records.
-      unassign_tickets(except_created_by_user: true)
+      # Preserve authored records while clearing their user references on account deletion.
+      unassign_tickets
       @user.destroy!
     end
 
     redirect_to users_path,
-                notice: "#{@user.name}'s account and associated records have been deleted."
+                notice: "#{@user.name}'s account was deleted; their tickets, comments, and history were retained."
   rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid => e
     redirect_to users_path, alert: e.message
   end
@@ -123,9 +129,8 @@ class UsersController < ApplicationController
     User.where(role: "admin", is_active: true).count
   end
 
-  def unassign_tickets(except_created_by_user: false)
+  def unassign_tickets
     tickets = @user.assigned_tickets
-    tickets = tickets.where.not(user_id: @user.id) if except_created_by_user
 
     tickets.order(:id).lock.each do |ticket|
       old_assignee_name = ticket.assignee.name
