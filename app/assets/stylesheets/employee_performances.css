@@ -1,0 +1,464 @@
+/* Keep the admin analytics page aligned with the application's shared dashboard surfaces. */
+.employee-performance-page {
+  width: min(1320px, calc(100% - 48px));
+  margin: 30px auto 56px;
+}
+
+.employee-performance-header {
+  margin-bottom: 22px;
+}
+
+.employee-performance-header h1 {
+  margin: 0 0 8px;
+}
+
+.employee-performance-header > div > p:last-child {
+  margin: 0;
+  color: #64748b;
+}
+
+.employee-performance-eyebrow {
+  margin: 0 0 5px;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Grouping shared filters makes every displayed report use the same selection. */
+.employee-performance-filter-panel,
+.employee-performance-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.employee-performance-filter-panel {
+  padding: 18px;
+}
+
+.employee-performance-filters {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(150px, 0.8fr) minmax(240px, 1.4fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.employee-performance-filter {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.employee-performance-filter > label,
+.employee-performance-filter-label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.employee-performance-filter select,
+.employee-filter-dropdown > summary {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  font-size: 13px;
+}
+
+.employee-filter-dropdown {
+  position: relative;
+}
+
+.employee-filter-dropdown > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+
+.employee-filter-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.employee-filter-dropdown > summary::after {
+  content: "▾";
+  margin-left: 10px;
+  color: #64748b;
+}
+
+.employee-filter-dropdown[open] > summary {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.employee-filter-options {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.employee-filter-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 8px;
+  border-radius: 7px;
+  color: #334155;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.employee-filter-option:hover {
+  background: #f8fafc;
+}
+
+.employee-filter-option input {
+  accent-color: #4f46e5;
+}
+
+.employee-filter-option small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.employee-filter-empty,
+.employee-filter-hint {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.employee-filter-empty {
+  margin: 8px;
+}
+
+.employee-filter-hint {
+  line-height: 1.35;
+}
+
+.employee-performance-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.employee-filter-apply,
+.employee-filter-clear {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.employee-filter-apply {
+  border: 0;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.employee-filter-apply:hover {
+  background: #4338ca;
+}
+
+.employee-filter-clear {
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.employee-filter-clear:hover {
+  background: #f8fafc;
+}
+
+/* Metric cards distinguish ticket volume, live assignment, and resolved-event totals. */
+.employee-performance-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.employee-performance-metric {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.04);
+}
+
+.employee-performance-metric span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.employee-performance-metric strong {
+  color: #172033;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.employee-performance-metric small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.metric-total {
+  border-top: 3px solid #4f46e5;
+}
+
+.metric-unassigned {
+  border-top: 3px solid #ea580c;
+}
+
+.metric-resolved {
+  border-top: 3px solid #16a34a;
+}
+
+.employee-performance-period-note {
+  margin: 12px 2px 18px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Chart panels keep the comparison graphic and its labels readable on narrow displays. */
+.employee-performance-panel {
+  min-width: 0;
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.employee-performance-panel h2 {
+  margin: 0 0 5px;
+  color: #263149;
+  font-size: 20px;
+}
+
+.employee-performance-panel-heading > div > p:last-child,
+.employee-resolution-heading > div > p:last-child,
+.employee-report-heading > div > p:last-child {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.employee-resolution-heading,
+.employee-report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.employee-overall-average {
+  display: grid;
+  flex: 0 0 min(290px, 38%);
+  gap: 4px;
+  padding: 13px 15px;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  background: #f0fdfa;
+}
+
+.employee-overall-average span {
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.employee-overall-average strong {
+  color: #134e4a;
+  font-size: 19px;
+}
+
+.employee-overall-average small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.employee-comparison-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 18px;
+  overflow: visible;
+}
+
+.employee-chart-grid-line {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+}
+
+.employee-chart-axis-label,
+.employee-chart-name {
+  fill: #64748b;
+  font-size: 11px;
+}
+
+.employee-chart-value {
+  fill: #334155;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.employee-chart-bar {
+  transition: opacity 0.15s ease;
+}
+
+.employee-chart-bar:hover {
+  opacity: 0.78;
+}
+
+.employee-performance-empty {
+  margin: 18px 0 0;
+  padding: 22px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Tables scroll horizontally instead of shrinking report columns below readable widths. */
+.employee-report-table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.employee-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.employee-report-table th,
+.employee-report-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.employee-report-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.employee-report-table tbody th {
+  color: #263149;
+  font-weight: 700;
+}
+
+.employee-report-table td {
+  color: #475569;
+}
+
+.employee-report-empty {
+  padding: 22px !important;
+  color: #64748b !important;
+  text-align: center !important;
+}
+
+/* Every table exports the exact filters currently selected on the page. */
+.employee-report-downloads {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.employee-report-download {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.employee-report-download:hover {
+  background: #f8fafc;
+}
+
+.excel-download {
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.pdf-download {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+@media (max-width: 960px) {
+  .employee-performance-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .employee-performance-filter-actions {
+    align-self: end;
+  }
+}
+
+@media (max-width: 640px) {
+  .employee-performance-page {
+    width: calc(100% - 32px);
+    margin-top: 20px;
+  }
+
+  .employee-performance-filters,
+  .employee-performance-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-performance-filter-actions {
+    flex-wrap: wrap;
+  }
+
+  .employee-resolution-heading,
+  .employee-report-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employee-overall-average {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .employee-performance-panel {
+    padding: 16px;
+  }
+}

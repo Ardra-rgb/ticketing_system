@@ -160,15 +160,36 @@
                   class: "user-reactivate-btn" %>
             <% end %>
 
-            <%= button_to "Delete",
-                user_path(user),
+            <%= form_with url: user_path(user),
                 method: :delete,
-                class: "user-delete-btn",
-                form: {
-                  data: {
-                    turbo_confirm: "Delete #{user.name}'s account? Their tickets, comments, and history will remain attributed to their name. Assigned tickets will be unassigned and in-progress tickets reopened."
-                  }
-                } %>
+                class: "user-delete-form",
+                data: {
+                  turbo_confirm: "Delete #{user.name}'s account? Their tickets, comments, and history will remain attributed to their name. Assigned tickets will be unassigned and in-progress tickets reopened."
+                } do |form| %>
+              <%# Unique IDs keep this card's label and help text tied to its textarea. %>
+              <% reason_field_id = "deletion_reason_user_#{user.id}" %>
+              <% reason_help_id = "deletion_reason_help_user_#{user.id}" %>
+              <div class="user-delete-reason-heading">
+                <%= form.label :deletion_reason, "Reason ",
+                    for: reason_field_id,
+                    class: "user-delete-reason-label" %>
+                <span class="user-delete-optional"></span>
+              </div>
+              <p class="user-delete-reason-help" id="<%= reason_help_id %>">
+                Add context for the account record, or leave this blank.
+              </p>
+              <%= form.text_area :deletion_reason,
+                  rows: 3,
+                  maxlength: 1000,
+                  id: reason_field_id,
+                  aria: { describedby: reason_help_id },
+                  class: "user-delete-reason",
+                  placeholder: "For example: duplicate account or no longer needs access" %>
+              <div class="user-delete-submit-row">
+                <span class="user-delete-character-limit">Up to 1,000 characters</span>
+                <%= form.submit "Delete", class: "user-delete-btn" %>
+              </div>
+            <% end %>
           </div>
         <% end %>
 

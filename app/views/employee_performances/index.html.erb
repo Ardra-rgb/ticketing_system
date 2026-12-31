@@ -1,0 +1,217 @@
+<% content_for :head do %>
+  <%= stylesheet_link_tag "employee_performances", "data-turbo-track": "reload" %>
+<% end %>
+
+<main class="employee-performance-page">
+  <header class="employee-performance-header">
+    <div>
+      <p class="employee-performance-eyebrow">Admin analytics</p>
+      <h1>Employee Performance</h1>
+      <p>Compare ticket workload, resolution counts, and resolution times.</p>
+    </div>
+  </header>
+
+  <%# A single filter form keeps the graphs, report tables, and exports in sync. %>
+  <section class="employee-performance-filter-panel" aria-label="Performance filters">
+    <%= form_with url: employee_performance_path, method: :get, local: true,
+                  class: "employee-performance-filters" do |form| %>
+      <div class="employee-performance-filter">
+        <%= form.label :range, "Date range" %>
+        <%= form.select :range,
+            options_for_select(
+              EmployeePerformanceReport::RANGES.map { |key, label| [ label, key ] },
+              @report.range_key
+            ) %>
+      </div>
+
+      <div class="employee-performance-filter">
+        <%= form.label :priority, "Priority" %>
+        <%= form.select :priority,
+            options_for_select(
+              EmployeePerformanceReport::PRIORITIES.map { |key, label| [ label, key ] },
+              @report.priority
+            ) %>
+      </div>
+
+      <div class="employee-performance-filter employee-filter">
+        <span class="employee-performance-filter-label">Employees</span>
+        <details class="employee-filter-dropdown">
+          <summary><%= @report.employee_filter_label %></summary>
+          <div class="employee-filter-options">
+            <% @report.available_employees.each do |employee| %>
+              <label class="employee-filter-option" for="employee_filter_<%= employee.id %>">
+                <%= check_box_tag "employee_ids[]",
+                    employee.id,
+                    @report.selected_for_filter?(employee.id),
+                    id: "employee_filter_#{employee.id}" %>
+                <span><%= employee.name %></span>
+                <small><%= employee.admin? ? "Administrator" : "Employee" %></small>
+              </label>
+            <% end %>
+            <% if @report.available_employees.empty? %>
+              <p class="employee-filter-empty">No employees available.</p>
+            <% end %>
+          </div>
+        </details>
+        <small class="employee-filter-hint">Choose one or more; no selection compares all employees.</small>
+      </div>
+
+      <div class="employee-performance-filter-actions">
+        <%= form.submit "Apply filters", class: "employee-filter-apply" %>
+        <%= link_to "Clear filters", employee_performance_path, class: "employee-filter-clear" %>
+      </div>
+    <% end %>
+  </section>
+
+  <%# The cards use ticket creation dates; resolved count follows resolution dates and selected employees. %>
+  <section class="employee-performance-metrics" aria-label="Ticket totals">
+    <article class="employee-performance-metric metric-total">
+      <span>Total tickets</span>
+      <strong><%= @report.total_ticket_count %></strong>
+      <small>Created during <%= @report.range_label.downcase %></small>
+    </article>
+    <article class="employee-performance-metric metric-unassigned">
+      <span>Unassigned tickets</span>
+      <strong><%= @report.unassigned_ticket_count %></strong>
+      <small>Current assignments in this ticket cohort</small>
+    </article>
+    <article class="employee-performance-metric metric-resolved">
+      <span>Resolved tickets</span>
+      <strong><%= @report.resolved_ticket_count %></strong>
+      <small>Resolved during <%= @report.range_label.downcase %></small>
+    </article>
+  </section>
+
+  <p class="employee-performance-period-note">
+    Ticket totals and assignment reports use ticket creation dates. Resolution metrics use the time tickets were marked Resolved.
+    Priority applies throughout; employee selection filters the resolved count, comparisons, and report rows.
+    The overall average includes all employees, including admins.
+  </p>
+
+  <%# Each bar represents one employee, including administrators, for the selected comparison. %>
+  <section class="employee-performance-panel">
+    <div class="employee-performance-panel-heading">
+      <div>
+        <p class="employee-performance-eyebrow">Resolution volume</p>
+        <h2>Employee Ticket Resolution Comparison</h2>
+        <p>Tickets resolved by each selected employee during <%= @report.range_label.downcase %>.</p>
+      </div>
+    </div>
+    <%= employee_comparison_bar_chart(
+          @resolved_chart_rows,
+          label: "Resolved ticket count by employee",
+          unit: "tickets",
+          color: "#4f46e5"
+        ) %>
+  </section>
+
+  <%# The overall average deliberately includes admins and is not narrowed by the employee selector. %>
+  <section class="employee-performance-panel">
+    <div class="employee-resolution-heading">
+      <div>
+        <p class="employee-performance-eyebrow">Resolution efficiency</p>
+        <h2>Ticket Resolution Time Comparison</h2>
+        <p>Average time from In Progress to Resolved for each selected employee.</p>
+      </div>
+      <aside class="employee-overall-average">
+        <span>Average across all employees, including admins</span>
+        <strong><%= @report.format_duration(@report.average_resolution_seconds_for_all_employees) %></strong>
+        <small>Filtered by date range and priority</small>
+      </aside>
+    </div>
+    <%= employee_comparison_bar_chart(
+          @resolution_time_chart_rows,
+          label: "Average ticket resolution time by employee",
+          unit: "hours",
+          color: "#0f766e"
+        ) %>
+  </section>
+
+  <%# Every report export reuses the active page filters and includes the table shown here. %>
+  <section class="employee-performance-panel employee-report-panel">
+    <div class="employee-report-heading">
+      <div>
+        <p class="employee-performance-eyebrow">Report 1</p>
+        <h2>Employee Priority Report</h2>
+        <p>Currently assigned tickets by priority, including the total for each employee.</p>
+      </div>
+      <%= render "export_links", report_key: "priority" %>
+    </div>
+    <div class="employee-report-table-wrap">
+      <table class="employee-report-table" data-report="priority">
+        <thead>
+          <tr><th>Employee Name</th><th>High</th><th>Medium</th><th>Low</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <% if @priority_rows.any? %>
+            <% @priority_rows.each do |row| %>
+              <tr><th scope="row"><%= row[0] %></th><td><%= row[1] %></td><td><%= row[2] %></td><td><%= row[3] %></td><td><strong><%= row[4] %></strong></td></tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="5" class="employee-report-empty">No employee data matches these filters.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="employee-performance-panel employee-report-panel">
+    <div class="employee-report-heading">
+      <div>
+        <p class="employee-performance-eyebrow">Report 2</p>
+        <h2>Employee Assignment Status Report</h2>
+        <p>Current assigned-ticket totals and status distribution for each employee.</p>
+      </div>
+      <%= render "export_links", report_key: "assignment_status" %>
+    </div>
+    <div class="employee-report-table-wrap">
+      <table class="employee-report-table" data-report="assignment_status">
+        <thead>
+          <tr>
+            <th>Employee Name</th><th>Assigned Tickets</th><th>Open</th><th>In Progress</th>
+            <th>Resolved</th><th>Closed</th><th>Rejected</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @assignment_status_rows.any? %>
+            <% @assignment_status_rows.each do |row| %>
+              <tr><th scope="row"><%= row[0] %></th><% row.drop(1).each do |value| %><td><%= value %></td><% end %></tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="7" class="employee-report-empty">No employee data matches these filters.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="employee-performance-panel employee-report-panel">
+    <div class="employee-report-heading">
+      <div>
+        <p class="employee-performance-eyebrow">Report 3</p>
+        <h2>Employee Resolution Time Report</h2>
+        <p>Individual resolved-ticket durations and each employee's average.</p>
+      </div>
+      <%= render "export_links", report_key: "resolution_time" %>
+    </div>
+    <div class="employee-report-table-wrap">
+      <table class="employee-report-table" data-report="resolution_time">
+        <thead>
+          <tr>
+            <th>Employee Name</th><th>Resolved Tickets</th><th>Resolved Ticket</th>
+            <th>Individual Resolution Time</th><th>Average Resolution Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @resolution_time_rows.any? %>
+            <% @resolution_time_rows.each do |row| %>
+              <tr><th scope="row"><%= row[0] %></th><td><%= row[1] %></td><td><%= row[2] %></td><td><%= row[3] %></td><td><%= row[4] %></td></tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="5" class="employee-report-empty">No resolved tickets match these filters.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

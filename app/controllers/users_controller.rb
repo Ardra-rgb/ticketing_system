@@ -110,22 +110,34 @@ class UsersController < ApplicationController
       return
     end
 
+    unassigned_ticket_titles = []
+    # Keep an optional, trimmed explanation with the retained account identity.
+    deletion_reason = params.permit(:deletion_reason)[:deletion_reason].to_s.strip.presence
+
     ActiveRecord::Base.transaction do
       @user.lock!
       # Retain this identity row as a tombstone so tickets preserve creator attribution.
-      unassign_tickets
+      unassigned_ticket_titles = unassign_tickets
       @user.sessions.destroy_all
       @user.update!(
         email: "deleted-#{@user.id}@deleted.invalid",
         password: SecureRandom.hex(32),
         is_active: false,
         deactivated_at: Time.current,
-        deleted_at: Time.current
+        deleted_at: Time.current,
+        deletion_reason: deletion_reason
       )
     end
 
-    redirect_to users_path,
-                notice: "#{@user.name}'s account was deleted; their tickets, comments, and history remain attributed to their name."
+    feedback = [ "#{@user.name}'s account has been deleted." ]
+    feedback << "Deletion reason recorded: #{deletion_reason}." if deletion_reason
+    # Report only titles returned after an assignment was successfully cleared.
+    feedback.concat(
+      unassigned_ticket_titles.map { |title| "Ticket '#{title}' has been unassigned." }
+    )
+    feedback << "Their tickets, comments, and history remain attributed to their name."
+
+    redirect_to users_path, notice: feedback.join(" ")
   rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid => e
     redirect_to users_path, alert: e.message
   end
@@ -138,12 +150,16 @@ class UsersController < ApplicationController
 
   def unassign_tickets
     tickets = @user.assigned_tickets
+    unassigned_titles = []
 
     tickets.order(:id).lock.each do |ticket|
       old_assignee_name = ticket.assignee.name
       old_status = ticket.status
       new_status = old_status == "In Progress" ? "Open" : old_status
+
       ticket.update!(assignee: nil, status: new_status)
+
+      
       # Attribute the assignment change to the admin, even if the account is later deleted.
       ticket.ticket_histories.create!(
         user: Current.user,
@@ -151,7 +167,7 @@ class UsersController < ApplicationController
         old_value: old_assignee_name,
         new_value: "Unassigned"
       )
-      if old_status == "In Progress"
+      if old_status == "In Progress"|| "Open"
         # Reopen work that cannot continue under a deleted assignee.
         ticket.ticket_histories.create!(
           user: Current.user,
@@ -159,8 +175,13 @@ class UsersController < ApplicationController
           old_value: old_status,
           new_value: new_status
         )
+     
       end
+      # Only report a ticket after its assignee relationship is actually cleared.
+      unassigned_titles << ticket.title if ticket.assignee_id.nil?
     end
+
+    unassigned_titles
   end
 
   def set_user

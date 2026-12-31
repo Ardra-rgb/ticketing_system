@@ -19,6 +19,7 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :email, presence: true,
                       uniqueness: { case_sensitive: false }
+  validates :deletion_reason, length: { maximum: 1000 }, allow_nil: true
 
   def admin?
     role == "admin"

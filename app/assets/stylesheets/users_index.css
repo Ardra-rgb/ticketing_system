@@ -310,6 +310,86 @@
   background: #fecaca;
 }
 
+/* Visually groups the optional audit note with the destructive action. */
+.user-delete-form {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+
+.user-delete-reason-label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-delete-optional {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.user-delete-reason-help {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.user-delete-reason {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.user-delete-reason::placeholder {
+  color: #94a3b8;
+}
+
+.user-delete-reason:focus {
+  outline: none;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.user-delete-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 3px;
+}
+
+.user-delete-character-limit {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.user-delete-form .user-delete-btn {
+  flex: 0 0 auto;
+  min-width: 116px;
+}
+
 /* Responsive layout */
 
 @media (max-width: 768px) {

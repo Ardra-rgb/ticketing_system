@@ -7,6 +7,11 @@ Rails.application.routes.draw do
       get "tickets", to: "tickets#index"
       # Overall ticket activity is available to every signed-in user.
       get "ticket_trends", to: "ticket_trends#index", as: :ticket_trends
+      # System-wide employee analytics and exports are guarded by the report controller.
+      get "employee_performance", to: "employee_performances#index", as: :employee_performance
+      get "employee_performance/export/:report",
+          to: "employee_performances#export",
+          as: :employee_performance_export
       get "tickets/new", to: "tickets#new"
       post "tickets", to: "tickets#create"
       get "tickets/:id", to: "tickets#show", as: :ticket

@@ -56,6 +56,8 @@
 
           <% if Current.user&.admin? %>
             <%= link_to "User Management", users_path %>
+            <%# Make the staff analytics dashboard available from the admin navigation. %>
+            <%= link_to "Employee Performance", employee_performance_path %>
           <% end %>
 
           <%= link_to "Edit Profile",

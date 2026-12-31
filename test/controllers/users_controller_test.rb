@@ -91,13 +91,19 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as(@admin)
 
-    delete user_path(@user)
+    delete user_path(@user), params: { deletion_reason: "No longer needs account access" }
 
     assert_redirected_to users_path
+    assert_includes flash[:notice], "Developer's account has been deleted."
+    assert_includes flash[:notice], "Deletion reason recorded: No longer needs account access."
+    assert_includes flash[:notice], "Ticket 'Keep other user's ticket' has been unassigned."
+    assert_includes flash[:notice], "Ticket 'Keep open ticket open' has been unassigned."
+    assert_not_includes flash[:notice], "Retain ticket after account deletion"
     deleted_user = User.find(@user.id)
     assert_not deleted_user.is_active?
     assert_not_nil deleted_user.deleted_at
     assert_equal "Developer", deleted_user.name
+    assert_equal "No longer needs account access", deleted_user.deletion_reason
     assert_not_equal old_password_digest, deleted_user.password_digest
     assert_not_equal "developer-users@test.com", deleted_user.email
     assert Ticket.exists?(created_ticket.id)
@@ -137,6 +143,9 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
 
     delete user_path(@user)
+    assert_includes flash[:notice], "Developer's account has been deleted."
+    assert_not_includes flash[:notice], "has been unassigned."
+    assert_nil @user.reload.deletion_reason
 
     delete session_path
 
@@ -156,7 +165,11 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "form[action='#{deactivate_user_path(@user)}'] button", text: "Deactivate"
-    assert_select "form[action='#{user_path(@user)}'] button", text: "Delete"
+    assert_select "form[action='#{user_path(@user)}'] textarea[name='deletion_reason'][id='deletion_reason_user_#{@user.id}']"
+    assert_select "form[action='#{user_path(@user)}'] label[for='deletion_reason_user_#{@user.id}']",
+                  text: "Reason for deletion"
+    assert_select ".user-delete-optional", text: "Optional"
+    assert_select "form[action='#{user_path(@user)}'] input[type='submit'][value='Delete']"
   end
 
   test "admin cannot delete their own account" do

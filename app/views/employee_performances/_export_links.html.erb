@@ -1,0 +1,17 @@
+<%# Keep each download tied to the same date, priority, and employee filters as its table. %>
+<div class="employee-report-downloads" aria-label="Download report">
+  <%= link_to "Excel",
+      employee_performance_export_path(
+        report: report_key,
+        format: "xlsx",
+        **@report.filter_params
+      ),
+      class: "employee-report-download excel-download" %>
+  <%= link_to "PDF",
+      employee_performance_export_path(
+        report: report_key,
+        format: "pdf",
+        **@report.filter_params
+      ),
+      class: "employee-report-download pdf-download" %>
+</div>
