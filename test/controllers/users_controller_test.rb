@@ -58,7 +58,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_nil @user.deactivated_at
   end
 
-  test "admin can delete an active user while retaining their business records" do
+  test "admin can delete an active user while retaining identity and reopening assigned work" do
     created_ticket = @user.tickets.create!(
       title: "Retain ticket after account deletion",
       description: "Keep ticket and history after deleting its creator",
@@ -76,31 +76,77 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       title: "Keep other user's ticket",
       description: "Only its assignment is removed",
       priority: "High",
+      status: "In Progress",
+      assignee: @user
+    )
+    open_assigned_ticket = @admin.tickets.create!(
+      title: "Keep open ticket open",
+      description: "Remove the deleted user's assignment",
+      priority: "Low",
       status: "Open",
       assignee: @user
     )
     session = @user.sessions.create!
+    old_password_digest = @user.password_digest
 
     sign_in_as(@admin)
 
     delete user_path(@user)
 
     assert_redirected_to users_path
-    assert_not User.exists?(@user.id)
+    deleted_user = User.find(@user.id)
+    assert_not deleted_user.is_active?
+    assert_not_nil deleted_user.deleted_at
+    assert_equal "Developer", deleted_user.name
+    assert_not_equal old_password_digest, deleted_user.password_digest
+    assert_not_equal "developer-users@test.com", deleted_user.email
     assert Ticket.exists?(created_ticket.id)
-    assert_nil created_ticket.reload.user_id
+    assert_equal deleted_user.id, created_ticket.reload.user_id
     assert Comment.exists?(comment.id)
-    assert_nil comment.reload.user_id
+    assert_equal deleted_user.id, comment.reload.user_id
     assert TicketHistory.exists?(history.id)
-    assert_nil history.reload.user_id
+    assert_equal deleted_user.id, history.reload.user_id
     assert_nil other_ticket.reload.assignee_id
+    assert_equal "Open", other_ticket.status
+    assert_nil open_assigned_ticket.reload.assignee_id
+    assert_equal "Open", open_assigned_ticket.status
     assert_not Session.exists?(session.id)
-    assert_equal @admin.id, other_ticket.ticket_histories.last.user_id
+    assert_equal @admin.id, other_ticket.ticket_histories.order(:id).last(2).first.user_id
+    assert_equal "status", other_ticket.ticket_histories.order(:id).last.event_type
+    assert_equal "In Progress", other_ticket.ticket_histories.order(:id).last.old_value
+    assert_equal "Open", other_ticket.ticket_histories.order(:id).last.new_value
 
     get ticket_path(created_ticket)
 
     assert_response :success
-    assert_operator response.body.scan("Deleted user").size, :>=, 3
+    assert_includes response.body, "Developer"
+    assert_not_includes response.body, "Deleted user"
+
+    get tickets_path, params: { username: "Developer" }
+
+    assert_response :success
+    assert_select "a", text: "Retain ticket after account deletion"
+
+    get users_path
+
+    assert_response :success
+    assert_select ".user-info h3", text: "Developer", count: 0
+  end
+
+  test "deleted user cannot log in again" do
+    sign_in_as(@admin)
+
+    delete user_path(@user)
+
+    delete session_path
+
+    post session_path, params: {
+      email_address: "developer-users@test.com",
+      password: "password123"
+    }
+
+    assert_redirected_to new_session_path
+    assert_empty User.find(@user.id).sessions
   end
 
   test "active accounts show deactivate and delete actions together" do

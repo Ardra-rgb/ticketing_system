@@ -6,7 +6,7 @@ class UsersController < ApplicationController
   ]
 
   def index
-    @users = User.order(:name)
+    @users = User.where(deleted_at: nil).order(:name)
   end
 
   def new
@@ -112,13 +112,20 @@ class UsersController < ApplicationController
 
     ActiveRecord::Base.transaction do
       @user.lock!
-      # Preserve authored records while clearing their user references on account deletion.
+      # Retain this identity row as a tombstone so tickets preserve creator attribution.
       unassign_tickets
-      @user.destroy!
+      @user.sessions.destroy_all
+      @user.update!(
+        email: "deleted-#{@user.id}@deleted.invalid",
+        password: SecureRandom.hex(32),
+        is_active: false,
+        deactivated_at: Time.current,
+        deleted_at: Time.current
+      )
     end
 
     redirect_to users_path,
-                notice: "#{@user.name}'s account was deleted; their tickets, comments, and history were retained."
+                notice: "#{@user.name}'s account was deleted; their tickets, comments, and history remain attributed to their name."
   rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid => e
     redirect_to users_path, alert: e.message
   end
@@ -134,7 +141,9 @@ class UsersController < ApplicationController
 
     tickets.order(:id).lock.each do |ticket|
       old_assignee_name = ticket.assignee.name
-      ticket.update!(assignee: nil)
+      old_status = ticket.status
+      new_status = old_status == "In Progress" ? "Open" : old_status
+      ticket.update!(assignee: nil, status: new_status)
       # Attribute the assignment change to the admin, even if the account is later deleted.
       ticket.ticket_histories.create!(
         user: Current.user,
@@ -142,11 +151,20 @@ class UsersController < ApplicationController
         old_value: old_assignee_name,
         new_value: "Unassigned"
       )
+      if old_status == "In Progress"
+        # Reopen work that cannot continue under a deleted assignee.
+        ticket.ticket_histories.create!(
+          user: Current.user,
+          event_type: "status",
+          old_value: old_status,
+          new_value: new_status
+        )
+      end
     end
   end
 
   def set_user
-    @user = User.find(params[:id])
+    @user = User.where(deleted_at: nil).find(params[:id])
   end
 
   def require_admin

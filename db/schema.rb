@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_050000) do
     t.string "role", default: "regular", null: false
     t.boolean "is_active", default: true, null: false
     t.datetime "deactivated_at"
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_users_on_deleted_at"
   end
 
   add_foreign_key "comments", "tickets"

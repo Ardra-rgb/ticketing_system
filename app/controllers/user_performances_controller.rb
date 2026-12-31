@@ -2,7 +2,7 @@ class UserPerformancesController < ApplicationController
   before_action :require_admin
 
   def show
-    @user = User.find(params[:id])
+    @user = User.where(deleted_at: nil).find(params[:id])
     @performance = UserPerformance.new(@user, params[:range])
     @range_options = TicketTrends::RANGES
     @status_distribution = @performance.status_distribution

@@ -6,8 +6,8 @@ def index
   @status_options = ["Open", "In Progress", "Resolved", "Closed", "Rejected"]
   @priority_options = ["Low", "Medium", "High"]
   if Current.user.admin? &&
-     params[:view] == "assigned" &&
-     params[:assignment] == "unassigned"
+     permitted_params[:view] == "assigned" &&
+     permitted_params[:assignment] == "unassigned"
     @filter_alert = "Since the Unassigned Tickets filter is applied, Assigned to Me won't show tickets. Clear or change the assignment filter first."
   end
 
@@ -23,7 +23,7 @@ def index
 
   # Apply each dedicated search field independently so combined searches
   # narrow the result set instead of broadening it.
-  ticket_id = params[:ticket_id].to_s.strip
+  ticket_id = permitted_params[:ticket_id].to_s.strip
   if ticket_id.present?
     if /\A\d+\z/.match?(ticket_id) && ticket_id.to_i <= 9_223_372_036_854_775_807
       tickets = tickets.where(id: ticket_id.to_i)
@@ -32,18 +32,23 @@ def index
     end
   end
 
-  {
+ {
     title: "tickets.title",
     description: "tickets.description"
   }.each do |parameter, column|
-    value = params[parameter].to_s.strip
+
+    value = permitted_params[parameter].to_s.strip
     next if value.blank?
 
     pattern = "%#{ActiveRecord::Base.sanitize_sql_like(value).downcase}%"
-    tickets = tickets.where("LOWER(#{column}) LIKE ?", pattern)
+
+    tickets = tickets.where(
+      "LOWER(#{column}) LIKE ?",
+      pattern
+    )
   end
 
-  username = params[:username].presence || params[:name]
+  username = permitted_params[:username].presence || permitted_params[:name]
   if username.present?
     exact_username = username.to_s.strip.downcase
     tickets = tickets.where(
@@ -54,8 +59,8 @@ def index
   end
 
   # Keep accepting the previous combined-search query parameter for old URLs.
-  if params[:search].present?
-    search_value = params[:search].strip
+  if  permitted_params[:search].present?
+    search_value = permitted_params[:search].strip
     search_term = "%#{ActiveRecord::Base.sanitize_sql_like(search_value).downcase}%"
 
     search_conditions = [
@@ -78,17 +83,17 @@ def index
   end
 
   # Filter by status
-  if params[:status].present? && @status_options.include?(params[:status])
+  if permitted_params[:status].present? && @status_options.include?(permitted_params[:status])
     tickets = tickets.where(status: params[:status])
   end
 
   # Filter by priority
-  if params[:priority].present? && @priority_options.include?(params[:priority])
-    tickets = tickets.where(priority: params[:priority])
+  if permitted_params[:priority].present? && @priority_options.include?(permitted_params[:priority])
+    tickets = tickets.where(priority: permitted_params[:priority])
   end
 
   # Filter by assignment status
-  case params[:assignment]
+  case permitted_params[:assignment]
   when "assigned"
     tickets = tickets.where.not(assignee_id: nil)
 
@@ -102,31 +107,31 @@ def index
   # Display results according to user role
   if Current.user.admin?
 
-    case params[:view]
+    case permitted_params[:view]
     when "created"
       @tickets = tickets
         .where(user_id: Current.user.id)
-        .page(params[:page])
+        .page(permitted_params[:page])
         .per(10)
 
     when "assigned"
       @tickets = tickets
         .where(assignee_id: Current.user.id)
-        .page(params[:page])
+        .page(permitted_params[:page])
         .per(10)
 
     else
       @tickets = tickets
-        .page(params[:page])
+        .page(permitted_params[:page])
         .per(10)
     end
 
   else
 
-    @user_view = %w[created assigned].include?(params[:view]) ? params[:view] : "all"
+    @user_view = %w[created assigned].include?(permitted_params[:view]) ? permitted_params[:view] : "all"
     tickets = tickets.where(user_id: Current.user.id) if @user_view == "created"
     tickets = tickets.where(assignee_id: Current.user.id) if @user_view == "assigned"
-    @tickets = tickets.page(params[:page]).per(10)
+    @tickets = tickets.page(permitted_params[:page]).per(10)
 
   end
 end
@@ -308,7 +313,29 @@ def visible_tickets
 end
 
 def ticket_params
-  params.require(:ticket).permit(:title, :description, :priority)
+  params.require(:ticket).permit(
+    :title,
+    :description,
+    :priority
+  )
+end
+
+def permitted_params
+  params.permit(
+    :view,
+    :filters_open,
+    :commit,
+    :assignment,
+    :ticket_id,
+    :title,
+    :description,
+    :status,
+    :priority,
+    :username,
+    :name,
+    :search,
+    :page
+  )
 end
 
 def status_change_authorized?(new_status)
